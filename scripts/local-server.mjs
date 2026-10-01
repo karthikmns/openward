@@ -14,10 +14,19 @@ const routes = [
   [/^\/api\/reviews\/[^/]+$/, "api/reviews/[id].js"],
   [/^\/api\/admin$/, "api/admin.js"],
   [/^\/api\/read-bill$/, "api/read-bill.js"],
+  [/^\/api\/page$/, "api/page.js"],
+  [/^\/api\/sitemap$/, "api/sitemap.js"],
 ];
+// Same rewrites as vercel.json
+const rewrite = (u) => {
+  const m = u.pathname.match(/^\/hospitals\/([^/]+)\/?$/);
+  if (m) { u.pathname = "/api/page"; u.searchParams.set("id", m[1]); }
+  if (u.pathname === "/sitemap.xml") u.pathname = "/api/sitemap";
+  return u;
+};
 const port = Number(process.env.PORT || 3000);
 http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://localhost:${port}`);
+  const url = rewrite(new URL(req.url, `http://localhost:${port}`));
   const hit = routes.find(([re]) => re.test(url.pathname));
   if (hit) {
     const mod = await import(pathToFileURL(path.join(root, hit[1])).href);
@@ -31,7 +40,8 @@ http.createServer(async (req, res) => {
   }
   const file = path.join(root, "public", url.pathname === "/" ? "index.html" : url.pathname);
   if (file.startsWith(path.join(root, "public")) && fs.existsSync(file) && fs.statSync(file).isFile()) {
-    res.writeHead(200, { "content-type": file.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
+    const types = { ".html": "text/html; charset=utf-8", ".jpg": "image/jpeg", ".txt": "text/plain; charset=utf-8" };
+    res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
     return fs.createReadStream(file).pipe(res);
   }
   res.writeHead(404); res.end("Not found");

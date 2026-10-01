@@ -8,6 +8,15 @@
 <meta property="og:title" content="Open Ward · Hyderabad hospital bills and reviews">
 <meta property="og:description" content="What families actually paid, hospital by hospital, and a free bill checker.">
 <meta property="og:url" content="https://openward.net/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open Ward">
+<meta property="og:image" content="https://openward.net/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open Ward: what families actually paid at Hyderabad hospitals, and a free bill checker">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openward.net/og.jpg">
+<link rel="canonical" href="https://openward.net/">
 <link rel="preload" href="/api/data" as="fetch" crossorigin="anonymous">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231C6E5A'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Open Ward · Hyderabad hospital bills and reviews</title>
@@ -61,6 +70,7 @@ nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:fo
 section.panel{padding-block:24px;display:grid;gap:22px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;min-width:0}
 .btn{font:600 .95rem var(--body);border-radius:8px;padding:11px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+a.btn{text-decoration:none}
 .btn.ghost{background:transparent;color:var(--accent)}
 .btn.quiet{background:transparent;border-color:var(--line);color:var(--ink)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -533,6 +543,7 @@ details.preview[open]>summary{margin-bottom:8px}
 
   <div id="ts-box" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:40"></div>
   <footer class="foot">
+    <div class="row" id="foot-share"></div>
     <p>Open Ward is a free, non-commercial project. Nothing here is medical, legal or financial advice. Visits are counted with Google Analytics and Vercel Analytics; no ads, and nothing from bills or reviews is sent to them.</p>
     <p><b>Bill-backed</b> reviews come with a bill from that hospital whose total matched. Others are marked <b>No bill</b> and listed after them. Doctors are named only as the treating doctor; reviews rate the hospital, not the doctor.</p>
     <p>Bills and discharge summaries are never stored. Reviews carry no patient name, UHID, phone, address or policy number. You can remove your own review from the hospital's page.</p>
@@ -603,6 +614,21 @@ async function readBill(mode,blobs,extra,signal,shrink){
   return api("/api/read-bill",{method:"POST",body:{mode,images,turnstile:await botToken(),...extra},signal});
 }
 const track=(name,params)=>{try{if(typeof window.gtag==="function")window.gtag("event",name,params||{})}catch(e){}};
+/* Sharing: native share sheet on phones, WhatsApp link everywhere, copy as a fallback */
+const SITE_URL="https://openward.net";
+const SHARE_SITE="Check a Hyderabad hospital bill for errors and see what families actually paid at each hospital. Free, no sign-up:";
+const shareHosp=h=>`What families paid and how their stay went at ${hospLabel(h)} (from real bills):`;
+const SHARE_ASK="I added my hospital experience on Open Ward. If you've had a hospital stay in Hyderabad, please add yours, it helps the next family:";
+const waHref=(text,url)=>"https://wa.me/?text="+encodeURIComponent(text+" "+url);
+const shareBtns=(where,text,url)=>`<button type="button" class="btn quiet" data-share="${esc(where)}" data-text="${esc(text)}" data-url="${esc(url)}">Share</button><a class="btn quiet" href="${esc(waHref(text,url))}" target="_blank" rel="noopener" data-wa="${esc(where)}">WhatsApp</a>`;
+document.addEventListener("click",async e=>{
+  const w=e.target.closest("[data-wa]");if(w){track("share_click",{where:w.dataset.wa,via:"whatsapp"});return}
+  const b=e.target.closest("[data-share]");if(!b)return;
+  const text=b.dataset.text,url=b.dataset.url;track("share_click",{where:b.dataset.share,via:"share"});
+  if(navigator.share){try{await navigator.share({text,url});return}catch(err){if(err&&err.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(text+" "+url);const t=b.textContent;b.textContent="Link copied";setTimeout(()=>{b.textContent=t},2000)}
+  catch(err){window.open(waHref(text,url),"_blank","noopener")}
+});
 const PRIVACY_HTML=`<details class="privacy">
   <summary><b>Your bill is never stored.</b> You black out personal details before Claude reads it. <span class="how">How it works</span></summary>
   <ul>
@@ -612,6 +638,7 @@ const PRIVACY_HTML=`<details class="privacy">
     <li><b>Reviews have no patient name, UHID, phone, address or policy number.</b> The bill number is kept only as a scrambled code to stop duplicates. Typed text is cleaned of phone numbers, ID numbers and names.</li>
     <li><b>Visits are counted</b> with Google Analytics and Vercel Analytics. Advertising features are off, and nothing from your bill or review is sent to them.</li>
   </ul></details>`;
+$("#foot-share").innerHTML=`<span class="small">Know someone who should see this?</span>${shareBtns("footer",SHARE_SITE,SITE_URL)}`;
 document.querySelectorAll(".privacy-slot").forEach(el=>el.outerHTML=PRIVACY_HTML);
 
 /* ---------- cover-up tool: black boxes burned into page images on the device ---------- */
@@ -690,7 +717,7 @@ const WAIT={lt2:"Discharge under 2 h","2to5":"Discharge 2–5 h",gt5:"Discharge 
 /* ---------- tabs ---------- */
 const TABS=["check","data","share"];
 let currentHosp=null,detailCat="",detailDoc="",booted=false;
-function setUrl(h){try{history.replaceState(null,"",h||(location.pathname+location.search))}catch(e){}}
+function setUrl(h){try{h=h||"";const u=h.startsWith("#h-")?"/hospitals/"+h.slice(3):"/"+h;if(u!==location.pathname+location.hash)history.replaceState(null,"",u)}catch(e){}}
 function show(id){
   id=(id||"").replace(/^v-/,"");
   if(id.startsWith("h-")){currentHosp=id.slice(2);id="data"}
@@ -811,7 +838,8 @@ function renderResult(r){
    ${qs.length?`<div style="display:grid;gap:8px"><h3>Questions for the billing desk</h3><ol class="qs" id="qs">${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
      <div class="row"><button class="btn quiet" id="copy-qs">Copy questions</button><span class="hint" id="copy-note" aria-live="polite"></span></div></div>`:""}
    <p class="hint">These are questions to ask, not proof of wrongdoing. Hospitals often have a reasonable explanation, and sometimes they fix the bill once asked. Still stuck? <button type="button" class="linkbtn" data-tips="tip-complain">Where to complain</button></p>
-   ${r.example?"":`<div class="quicksum"><b>Help the next family</b><span class="small">Your bill's details are ready. Answer three quick questions and share. No personal details are saved.</span><div><button class="btn" id="to-share">Finish and share</button></div></div>`}`;
+   ${r.example?"":`<div class="quicksum"><b>Help the next family</b><span class="small">Your bill's details are ready. Answer three quick questions and share. No personal details are saved.</span><div><button class="btn" id="to-share">Finish and share</button></div></div>
+   <div class="row"><span class="small muted">Know someone with a hospital bill to check?</span>${shareBtns("after_check",SHARE_SITE,SITE_URL)}</div>`}`;
   const cp=$("#copy-qs");
   if(cp)cp.onclick=async()=>{const t=qs.map((q,i)=>`${i+1}. ${q}`).join("\n");try{await navigator.clipboard.writeText(t);$("#copy-note").textContent="Copied"}catch(e){const s=window.getSelection(),rg=document.createRange();rg.selectNodeContents($("#qs"));s.removeAllRanges();s.addRange(rg);$("#copy-note").textContent="Selected. Copy it from here."}};
   const ts=$("#to-share");
@@ -1050,7 +1078,8 @@ $("#share-form").addEventListener("submit",async e=>{
     $("#share-form").hidden=true;$("#share-intro").hidden=true;
     const dn=$("#share-done");dn.hidden=false;
     dn.innerHTML=`<h2>Thank you</h2><p>Your ${backedNow?"bill-backed ":""}review of ${esc(hname)} is ${res.pending?"saved. It will appear once the hospital is approved":"live. It will help the next family know what to expect"}.</p>
-      <div class="row" style="justify-content:center"><button type="button" class="btn" data-go="h-${esc(hid)}">See your review</button><button type="button" class="btn quiet" data-go="data">All hospitals</button></div>`;
+      <div class="row" style="justify-content:center"><button type="button" class="btn" data-go="h-${esc(hid)}">See your review</button><button type="button" class="btn quiet" data-go="data">All hospitals</button></div>
+      <p class="small muted" style="margin-top:12px">Ask a friend or relative to add their stay too:</p><div class="row" style="justify-content:center">${shareBtns("after_review",SHARE_ASK,SITE_URL)}</div>`;
     window.scrollTo({top:0});
   }catch(ex){err(ex?.message||"That didn't save. Check your connection and try again.")}
   finally{$("#f-submit").disabled=false}
@@ -1081,6 +1110,7 @@ function renderPending(){
   box.innerHTML=`<h3>Hospitals waiting for your review</h3><div class="pending">${pend.map(h=>`<div class="item"><span>${esc(hospLabel(h))}</span><span class="row"><button class="btn quiet" data-approve="${esc(h._id)}">Approve</button><button class="btn quiet" data-reject="${esc(h._id)}">Remove</button></span></div>`).join("")}</div>`;
 }
 function renderData(){
+  if(currentHosp&&!hospitals.length)return; // server-rendered hospital page stays until data arrives
   renderPending();
   const inDetail=!!currentHosp&&!!hospById(currentHosp);
   $("#h-list-view").hidden=inDetail;$("#h-detail-view").hidden=!inDetail;
@@ -1105,10 +1135,10 @@ function renderCards(){
     :sort==="again"?((b.s.again??-1)-(a.s.again??-1))||(b.s.n-a.s.n)||hospLabel(a.h).localeCompare(hospLabel(b.h))
     :(b.s.n-a.s.n)||(b.s.b-a.s.b)||hospLabel(a.h).localeCompare(hospLabel(b.h)));
   if(!list.length){box.innerHTML=`<div class="card empty"><h3>No hospital matches that</h3><p class="muted small">Try one word, like "KIMS" or "Gachibowli". Not listed? You can suggest it when you review.</p></div>`;return}
-  box.innerHTML=`<div class="hlist">${list.map(({h,s})=>`<button type="button" class="hrow" data-open="${esc(h._id)}">
+  box.innerHTML=`<div class="hlist">${list.map(({h,s})=>`<a class="hrow" href="/hospitals/${esc(h._id)}" data-open="${esc(h._id)}">
      <span class="l"><span class="nm">${esc(h.name)}</span><span class="ar">${esc(h.area||"")}${h.kind==="government"?'<span class="gov">Govt</span>':""}${h.approved?"":' · <span class="okt">Waiting for approval</span>'}</span></span>
      <span class="r">${s.n?`<span><b>${s.n}</b> review${s.n>1?"s":""}</span><span>${s.again}% would return</span>`:`<span>No reviews</span>`}</span>
-   </button>`).join("")}</div>`;
+   </a>`).join("")}</div>`;
 }
 function renderDetail(){
   const h=hospById(currentHosp);const box=$("#h-detail-view");
@@ -1126,12 +1156,13 @@ function renderDetail(){
   const cats=[...byCat.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
   const range=g=>{const v=g.map(e=>e.finalBill).filter(x=>x!=null).sort((x,y)=>x-y);return v.length>1?`${lakh(v[0])} to ${lakh(v[v.length-1])}`:""};
   box.innerHTML=`
-   <button type="button" class="linkbtn" id="h-back">← All hospitals</button>
+   <a class="linkbtn" href="/" id="h-back">← All hospitals</a>
    <div class="card hhead">
      <span class="label">${h.kind==="government"?"Government hospital":"Private hospital"} · ${esc(h.area||"")}</span>
      <h2>${esc(h.name)}</h2>
      <p class="muted small">${all.length?`${all.length} review${all.length>1?"s":""}, ${all.filter(e=>e.billBacked).length} with a bill`:"No reviews yet"}</p>
      <div class="row"><button type="button" class="btn" data-review="${esc(h._id)}">${all.length?"Add your review":"Write the first review"}</button><button type="button" class="btn quiet" data-tips="tip-before">Tips before admission</button></div>
+     <div class="row"><span class="small muted">Know someone going here?</span>${shareBtns("hospital",shareHosp(h),SITE_URL+"/hospitals/"+h._id)}</div>
    </div>
    ${all.length?`
    <div style="display:grid;gap:8px">
@@ -1151,7 +1182,7 @@ function renderDetail(){
    <h3>${detailCat||detailDoc?"Matching reviews":"Reviews"}</h3>
    <div class="entries">${sorted.map(e=>entryCard(e)).join("")||`<div class="card empty"><p class="muted small">No reviews match these filters.</p></div>`}</div>`
    :`<div class="card empty"><p class="muted">If you or your family stayed here, your review could save the next family money and worry. It takes about 30 seconds with your bill.</p></div>`}`;
-  $("#h-back").onclick=()=>{currentHosp=null;setUrl("");renderData();window.scrollTo({top:0})};
+  $("#h-back").onclick=e=>{e.preventDefault();currentHosp=null;setUrl("");renderData();window.scrollTo({top:0})};
 }
 function openHospital(id){
   track("hospital_view",{hospital_id:id});
@@ -1182,7 +1213,7 @@ function entryCard(e){
 $("#h-q").addEventListener("input",renderCards);
 $("#h-sort").addEventListener("change",renderCards);
 document.addEventListener("click",e=>{
-  const o=e.target.closest("[data-open]");if(o){openHospital(o.dataset.open);return}
+  const o=e.target.closest("[data-open]");if(o){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();openHospital(o.dataset.open);return}
   const r=e.target.closest("[data-review]");if(r){const h=hospById(r.dataset.review);resetShare();if(h)selectHospital(h);show("share");window.scrollTo({top:0});return}
   const d=e.target.closest("[data-doc]");if(d){detailDoc=d.dataset.doc;renderDetail();return}
   const c=e.target.closest("[data-cat]");if(c){detailCat=detailCat===c.dataset.cat?"":c.dataset.cat;detailDoc="";renderDetail()}
@@ -1206,7 +1237,8 @@ document.addEventListener("click",async e=>{
 /* ---------- boot ---------- */
 const wantAdmin=location.hash==="#admin";
 booted=true;
-show((location.hash||"").slice(1));
+const pathHosp=(location.pathname.match(/^\/hospitals\/([a-z0-9-]+)\/?$/)||[])[1];
+show(pathHosp?"h-"+pathHosp:(location.hash||"").slice(1));
 renderPreview();
 requestAnimationFrame(()=>window.scrollTo(0,0));
 async function loadData(fresh){
