@@ -278,6 +278,17 @@ details.preview[open]>summary{margin-bottom:8px}
     </div>
     <button type="button" class="btn quiet" data-tips="">Patient tips</button>
   </header>
+  <div class="card" id="admin-login" hidden>
+    <h3>Owner sign-in</h3>
+    <p class="small muted">Enter the ADMIN_KEY you saved in Vercel. This browser stays in admin mode until you turn it off.</p>
+    <form class="row" id="admin-form" autocomplete="off">
+      <input type="password" id="admin-key" placeholder="Admin key" aria-label="Admin key" style="flex:1;min-width:0">
+      <button class="btn" type="submit" id="admin-go">Sign in</button>
+      <button class="btn quiet" type="button" id="admin-cancel">Cancel</button>
+    </form>
+    <p class="hint" id="admin-msg" aria-live="polite"></p>
+  </div>
+  <div class="notice" id="admin-bar" hidden style="margin-bottom:12px"></div>
 
 
   <!-- ============ GUIDE ============ -->
@@ -516,7 +527,6 @@ details.preview[open]>summary{margin-bottom:8px}
 
   <div id="ts-box" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:40"></div>
   <footer class="foot">
-    <p id="admin-bar" hidden></p>
     <p>Open Ward is a free, non-commercial project. Nothing here is medical, legal or financial advice.</p>
     <p><b>Bill-backed</b> reviews come with a bill from that hospital whose total matched. Others are marked <b>No bill</b> and listed after them. Doctors are named only as the treating doctor; reviews rate the hospital, not the doctor.</p>
     <p>Bills and discharge summaries are never stored. Reviews carry no patient name, UHID, phone, address or policy number. You can remove your own review from the hospital's page.</p>
@@ -1183,6 +1193,7 @@ document.addEventListener("click",async e=>{
 });
 
 /* ---------- boot ---------- */
+const wantAdmin=location.hash==="#admin";
 booted=true;
 show((location.hash||"").slice(1));
 renderPreview();
@@ -1190,7 +1201,7 @@ requestAnimationFrame(()=>window.scrollTo(0,0));
 async function loadData(){
   const d=await api("/api/data");
   cfg=d.config||cfg;isOwner=!!d.admin;adminStats=d.stats||null;
-  if(store.get("ow_admin")&&!d.admin){store.del("ow_admin");alert("That admin key didn't work.")}
+  adminRejected=!!(store.get("ow_admin")&&!d.admin);if(adminRejected)store.del("ow_admin");
   const mine=mineMap();
   hospitals=d.hospitals.map(h=>({...h,_id:h.id}));
   // a visitor's own suggestions stay visible to them until approved
@@ -1199,7 +1210,7 @@ async function loadData(){
   entries=d.reviews.map(e=>({...e,_id:e.id,by:mine[e.id]?myId:null}));
 }
 async function refresh(){try{await loadData();renderPicker();renderData();renderAdmin()}catch(e){}}
-let adminStats=null;
+let adminStats=null,adminRejected=false;
 function renderAdmin(){
   const el=$("#admin-bar");if(!el)return;
   el.hidden=!isOwner;
@@ -1210,9 +1221,17 @@ function renderAdmin(){
 }
 (async()=>{
   myId=store.get("ow_me");if(!myId){myId="me-"+Math.random().toString(36).slice(2);store.set("ow_me",myId)}
-  const askAdmin=()=>{if(location.hash!=="#admin")return false;const k=window.prompt("Enter the admin key");if(k)store.set("ow_admin",k.trim());setUrl("");return true};
-  askAdmin();
-  addEventListener("hashchange",()=>{if(askAdmin())refresh()});
+  const askAdmin=force=>{if(!force&&location.hash!=="#admin")return;setUrl("");$("#admin-login").hidden=false;$("#admin-msg").textContent="";setTimeout(()=>$("#admin-key").focus(),50)};
+  askAdmin(wantAdmin);
+  addEventListener("hashchange",()=>askAdmin(false));
+  $("#admin-cancel").onclick=()=>{$("#admin-login").hidden=true};
+  $("#admin-form").addEventListener("submit",async e=>{
+    e.preventDefault();const k=$("#admin-key").value.trim();if(!k)return;
+    $("#admin-go").disabled=true;$("#admin-msg").textContent="Checking…";
+    store.set("ow_admin",k);await refresh();$("#admin-go").disabled=false;
+    if(isOwner){$("#admin-login").hidden=true;$("#admin-key").value="";window.scrollTo({top:0})}
+    else $("#admin-msg").textContent=adminRejected?"That key didn't match. Check ADMIN_KEY in Vercel (Settings → Environment Variables), redeploy, and try again.":"Couldn't reach Open Ward. Check your connection and try again.";
+  });
   db=true;
   try{await loadData()}
   catch(e){db=null;renderData();$("#h-cards").innerHTML=`<div class="card empty"><h3>Couldn't load reviews</h3><p class="muted small">${esc(e.message||"Check your connection and reload the page.")}</p></div>`;return}
