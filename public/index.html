@@ -265,6 +265,8 @@ form.quick #step-hosp,form.quick #step-bill{display:none}
 details.preview>summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--accent)}
 details.preview[open]>summary{margin-bottom:8px}
 </style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1187,7 +1189,7 @@ renderPreview();
 requestAnimationFrame(()=>window.scrollTo(0,0));
 async function loadData(){
   const d=await api("/api/data");
-  cfg=d.config||cfg;isOwner=!!d.admin;
+  cfg=d.config||cfg;isOwner=!!d.admin;adminStats=d.stats||null;
   if(store.get("ow_admin")&&!d.admin){store.del("ow_admin");alert("That admin key didn't work.")}
   const mine=mineMap();
   hospitals=d.hospitals.map(h=>({...h,_id:h.id}));
@@ -1197,10 +1199,13 @@ async function loadData(){
   entries=d.reviews.map(e=>({...e,_id:e.id,by:mine[e.id]?myId:null}));
 }
 async function refresh(){try{await loadData();renderPicker();renderData();renderAdmin()}catch(e){}}
+let adminStats=null;
 function renderAdmin(){
   const el=$("#admin-bar");if(!el)return;
   el.hidden=!isOwner;
-  el.innerHTML=isOwner?`Admin mode is on in this browser. <button type="button" class="linkbtn" id="admin-off">Turn off</button>`:"";
+  const st=adminStats,t=st?.today||{},w=st?.week||{};
+  el.innerHTML=isOwner?`Admin mode is on in this browser. <button type="button" class="linkbtn" id="admin-off">Turn off</button>`+
+    (st?`<br><b>Today:</b> ${t.reads||0} bill checks · ${t.reviews||0} reviews · <b>Last 7 days:</b> ${w.reads||0} bill checks · ${w.reviews||0} reviews · ${st.totalReviews||0} reviews in all`:""):"";
   const off=$("#admin-off");if(off)off.onclick=()=>{store.del("ow_admin");isOwner=false;refresh()};
 }
 (async()=>{
