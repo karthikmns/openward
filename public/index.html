@@ -8,11 +8,14 @@
 <meta property="og:title" content="Open Ward · Hyderabad hospital bills and reviews">
 <meta property="og:description" content="What families actually paid, hospital by hospital, and a free bill checker.">
 <meta property="og:url" content="https://openward.net/">
+<link rel="preload" href="/api/data" as="fetch" crossorigin="anonymous">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231C6E5A'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Open Ward · Hyderabad hospital bills and reviews</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!-- Fonts load without blocking the first paint; system fonts show until they arrive. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
 /* Layout: a patient's case file — a narrow reading column with a sticky tab strip; bill figures set in mono like a hospital printout. */
@@ -1206,8 +1209,8 @@ booted=true;
 show((location.hash||"").slice(1));
 renderPreview();
 requestAnimationFrame(()=>window.scrollTo(0,0));
-async function loadData(){
-  const d=await api("/api/data");
+async function loadData(fresh){
+  const d=await api(fresh||store.get("ow_admin")?"/api/data?fresh="+Date.now():"/api/data");
   cfg=d.config||cfg;isOwner=!!d.admin;adminStats=d.stats||null;
   adminRejected=!!(store.get("ow_admin")&&!d.admin);if(adminRejected)store.del("ow_admin");
   const mine=mineMap();
@@ -1217,14 +1220,14 @@ async function loadData(){
   myH.forEach(h=>hospitals.push({...h,_id:h.id,approved:false,by:myId}));
   entries=d.reviews.map(e=>({...e,_id:e.id,by:mine[e.id]?myId:null}));
 }
-async function refresh(){try{await loadData();renderPicker();renderData();renderAdmin()}catch(e){}}
+async function refresh(fresh=true){try{await loadData(fresh);renderPicker();renderData();renderAdmin()}catch(e){}}
 let adminStats=null,adminRejected=false;
 function renderAdmin(){
   const el=$("#admin-bar");if(!el)return;
   el.hidden=!isOwner;
   const st=adminStats,t=st?.today||{},w=st?.week||{};
   el.innerHTML=isOwner?`Admin mode is on in this browser. <button type="button" class="linkbtn" id="admin-off">Turn off</button>`+
-    (st?`<br><b>Today:</b> ${t.reads||0} bill checks · ${t.reviews||0} reviews · <b>Last 7 days:</b> ${w.reads||0} bill checks · ${w.reviews||0} reviews · ${st.totalReviews||0} reviews in all`:""):"";
+    (st?`<br><span class="small muted">Server: ${esc(st.server||"?")} · Database: ${esc(st.db||"?")}</span><br><b>Today:</b> ${t.reads||0} bill checks · ${t.reviews||0} reviews · <b>Last 7 days:</b> ${w.reads||0} bill checks · ${w.reviews||0} reviews · ${st.totalReviews||0} reviews in all`:""):"";
   const off=$("#admin-off");if(off)off.onclick=()=>{store.del("ow_admin");isOwner=false;refresh()};
 }
 (async()=>{
@@ -1247,7 +1250,7 @@ renderData();$("#h-cards").innerHTML=`<div class="card empty"><h3>Couldn't load 
   sample=cfg.billReading?true:null;imgLimits=cfg.billReading?{maxCount:cfg.maxImages}:null;
   if(!sample){$("#chk-tools").hidden=true;$("#chk-unavail").hidden=false}
   drawChecker();renderPicker();renderData();renderAdmin();
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh(false)});
 })();
 })();
 </script>

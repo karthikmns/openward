@@ -4,19 +4,25 @@ import { json, isAdmin, env, handle } from "../lib/core.js";
 
 export const GET = handle(async (request) => {
   const admin = isAdmin(request, env);
-  const hs = await q(admin ? "SELECT id,name,area,kind,approved FROM hospitals" : "SELECT id,name,area,kind,approved FROM hospitals WHERE approved=1");
-  const rs = await q(admin
-    ? "SELECT * FROM reviews ORDER BY created_at DESC LIMIT 5000"
-    : "SELECT r.* FROM reviews r JOIN hospitals h ON h.id=r.hospital_id WHERE r.hidden=0 AND h.approved=1 ORDER BY r.created_at DESC LIMIT 5000");
+  const [hs, rs] = await Promise.all([
+    q(admin ? "SELECT id,name,area,kind,approved FROM hospitals" : "SELECT id,name,area,kind,approved FROM hospitals WHERE approved=1"),
+    q(admin
+      ? "SELECT * FROM reviews ORDER BY created_at DESC LIMIT 5000"
+      : "SELECT r.* FROM reviews r JOIN hospitals h ON h.id=r.hospital_id WHERE r.hidden=0 AND h.approved=1 ORDER BY r.created_at DESC LIMIT 5000"),
+  ]);
   // Owner-only usage summary: bill checks (from the daily cap counter) and reviews, today and last 7 days.
   let stats = null;
   if (admin) {
     const today = new Date().toISOString().slice(0, 10);
     const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
-    const reads = await q("SELECT day, n FROM usage WHERE key='read:all' AND day >= $1", [weekAgo]);
-    const revs = await q("SELECT SUBSTRING(created_at,1,10) AS day, COUNT(*)::int AS n FROM reviews WHERE created_at >= $1 GROUP BY 1", [weekAgo]);
+    const [reads, revs] = await Promise.all([
+      q("SELECT day, n FROM usage WHERE key='read:all' AND day >= $1", [weekAgo]),
+      q("SELECT SUBSTRING(created_at,1,10) AS day, COUNT(*)::int AS n FROM reviews WHERE created_at >= $1 GROUP BY 1", [weekAgo]),
+    ]);
     const sum = (rows, d) => rows.filter((r) => !d || r.day === d).reduce((a, r) => a + Number(r.n), 0);
-    stats = { today: { reads: sum(reads, today), reviews: sum(revs, today) }, week: { reads: sum(reads), reviews: sum(revs) }, totalReviews: rs.length };
+    const dbHost = (() => { try { return new URL(env.DATABASE_URL || env.POSTGRES_URL || "").hostname; } catch { return ""; } })();
+    stats = { today: { reads: sum(reads, today), reviews: sum(revs, today) }, week: { reads: sum(reads), reviews: sum(revs) }, totalReviews: rs.length,
+      server: env.VERCEL_REGION || "", db: (dbHost.match(/\.([a-z]{2}-[a-z]+-\d)\./) || [])[1] || "" };
   }
   return json({
     admin,
@@ -33,5 +39,9 @@ export const GET = handle(async (request) => {
       maxImages: Number(env.MAX_PAGES || 5),
       billReading: !!env.ANTHROPIC_API_KEY,
     },
-  });
+  }, 200, admin
+    ? { "cache-control": "no-store" }
+    // Public data is served from Vercel's edge cache: instant for visitors, refreshed in the background.
+    // The page asks for a fresh copy (?fresh=) right after someone posts, so their own review shows at once.
+    : { "cache-control": "public, max-age=0, s-maxage=30, stale-while-revalidate=86400" });
 });
