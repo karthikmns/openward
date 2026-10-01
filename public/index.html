@@ -717,6 +717,7 @@ $("#f-cat").innerHTML='<option value="">Choose…</option>'+CATS.map(c=>`<option
 $("#f-month").max=new Date().toISOString().slice(0,7);
 
 /* ---------- state ---------- */
+let loadFailed=false;
 let db=null,user=null,myId=null,isOwner=false,sample=null,imgLimits=null;
 let entries=[],hospitals=[];            // hospitals: {_id,name,area,kind,approved,by}
 let selHosp=null;                        // {_id,name,area}
@@ -862,7 +863,7 @@ $("#stop").onclick=()=>ctl?.abort();
 function approvedFor(){return hospitals.filter(h=>h.approved||(myId&&h.by===myId)||isOwner)}
 function renderPicker(){
   const box=$("#hosp-results");
-  if(!db){box.innerHTML='<div class="none">Hospitals couldn\'t load. Reload the page.</div>';return}
+  if(!db){box.innerHTML=loadFailed?'<div class="none">Hospitals couldn\'t load. Reload the page.</div>':'<div class="none">Loading hospitals…</div>';return}
   const q=norm($("#hosp-q").value);
   const words=q.split(" ").filter(Boolean);
   let list=approvedFor().filter(h=>{const t=norm(hospLabel(h));return words.every(w=>t.includes(w))});
@@ -1084,7 +1085,7 @@ function renderData(){
 }
 function renderCards(){
   const box=$("#h-cards");
-  if(!db){$("#h-summary").innerHTML="";box.innerHTML=`<div class="card empty"><h3>Couldn't load reviews</h3><p class="muted small">Check your connection and reload the page.</p></div>`;return}
+  if(!db){$("#h-summary").innerHTML="";box.innerHTML=loadFailed?`<div class="card empty"><h3>Couldn't load reviews</h3><p class="muted small">Check your connection and reload the page.</p></div>`:`<div class="card empty"><h3>Loading hospitals…</h3><p class="muted small">Getting the latest reviews.</p></div>`;return}
   if(!hospitals.length){box.innerHTML=`<div class="card empty"><h3>Loading hospitals</h3></div>`;return}
   const live=liveEntries();
   const withEst=live.filter(e=>e.estimate&&e.estimate!=="none");
@@ -1239,9 +1240,10 @@ function renderAdmin(){
     if(isOwner){$("#admin-login").hidden=true;$("#admin-key").value="";window.scrollTo({top:0})}
     else $("#admin-msg").textContent=adminRejected?"That key didn't match. Check ADMIN_KEY in Vercel (Settings → Environment Variables), redeploy, and try again.":"Couldn't reach Open Ward. Check your connection and try again.";
   });
-  db=true;
-  try{await loadData()}
-  catch(e){db=null;renderData();$("#h-cards").innerHTML=`<div class="card empty"><h3>Couldn't load reviews</h3><p class="muted small">${esc(e.message||"Check your connection and reload the page.")}</p></div>`;return}
+  let tries=0;
+  // The free database sleeps when idle; give it one retry before showing an error.
+  while(true){try{await loadData();db=true;break}catch(e){if(++tries<2){await new Promise(r=>setTimeout(r,1500));continue}loadFailed=true;db=null;
+renderData();$("#h-cards").innerHTML=`<div class="card empty"><h3>Couldn't load reviews</h3><p class="muted small">${esc(e.message||"Check your connection and reload the page.")}</p></div>`;return}}
   sample=cfg.billReading?true:null;imgLimits=cfg.billReading?{maxCount:cfg.maxImages}:null;
   if(!sample){$("#chk-tools").hidden=true;$("#chk-unavail").hidden=false}
   drawChecker();renderPicker();renderData();renderAdmin();
