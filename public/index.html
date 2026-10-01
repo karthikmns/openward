@@ -267,6 +267,9 @@ details.preview[open]>summary{margin-bottom:8px}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<!-- Google Analytics: visit counts and a few anonymous events. Ads features off; nothing from bills or reviews is sent. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0NF0VZLQTC"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-0NF0VZLQTC",{allow_google_signals:false,allow_ad_personalization_signals:false});</script>
 </head>
 <body>
 <div class="wrap">
@@ -527,7 +530,7 @@ details.preview[open]>summary{margin-bottom:8px}
 
   <div id="ts-box" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:40"></div>
   <footer class="foot">
-    <p>Open Ward is a free, non-commercial project. Nothing here is medical, legal or financial advice.</p>
+    <p>Open Ward is a free, non-commercial project. Nothing here is medical, legal or financial advice. Visits are counted with Google Analytics and Vercel Analytics; no ads, and nothing from bills or reviews is sent to them.</p>
     <p><b>Bill-backed</b> reviews come with a bill from that hospital whose total matched. Others are marked <b>No bill</b> and listed after them. Doctors are named only as the treating doctor; reviews rate the hospital, not the doctor.</p>
     <p>Bills and discharge summaries are never stored. Reviews carry no patient name, UHID, phone, address or policy number. You can remove your own review from the hospital's page.</p>
   </footer>
@@ -596,6 +599,7 @@ async function readBill(mode,blobs,extra,signal,shrink){
   if(signal?.aborted)throw {code:"cancelled"};
   return api("/api/read-bill",{method:"POST",body:{mode,images,turnstile:await botToken(),...extra},signal});
 }
+const track=(name,params)=>{try{if(typeof window.gtag==="function")window.gtag("event",name,params||{})}catch(e){}};
 const PRIVACY_HTML=`<details class="privacy">
   <summary><b>Your bill is never stored.</b> You black out personal details before Claude reads it. <span class="how">How it works</span></summary>
   <ul>
@@ -603,6 +607,7 @@ const PRIVACY_HTML=`<details class="privacy">
     <li><b>Claude, Anthropic's AI, reads the covered pages</b> for Open Ward and returns only amounts, dates, the type of treatment and the treating doctor. Diagnosis details are not kept.</li>
     <li><b>The site never stores your bill or discharge summary.</b> The pages disappear when you leave.</li>
     <li><b>Reviews have no patient name, UHID, phone, address or policy number.</b> The bill number is kept only as a scrambled code to stop duplicates. Typed text is cleaned of phone numbers, ID numbers and names.</li>
+    <li><b>Visits are counted</b> with Google Analytics and Vercel Analytics. Advertising features are off, and nothing from your bill or review is sent to them.</li>
   </ul></details>`;
 document.querySelectorAll(".privacy-slot").forEach(el=>el.outerHTML=PRIVACY_HTML);
 
@@ -833,6 +838,7 @@ $("#clear").onclick=()=>{picked.forEach(p=>URL.revokeObjectURL(p.url));picked=[]
 
 let ctl=null;
 $("#run").onclick=async()=>{
+  track("bill_check_start",{pages:picked.length});
   if(!sample||!picked.length)return;
   showErr("");ctl=new AbortController();
   $("#run").disabled=true;$("#stop").hidden=false;$("#clear").hidden=true;
@@ -843,7 +849,7 @@ $("#run").onclick=async()=>{
     setStatus("Reading your bill. This can take up to a minute.");
     const r=await readBill("check",covered,{context:scrubPII($("#ctx").value.trim().slice(0,600),{names:false})},ctl.signal,o=>chkRd.export(o));
     if(!r||typeof r!=="object")throw {code:"invalid_json"};
-    lastCheck=r;renderResult(r);
+    lastCheck=r;renderResult(r);track("bill_check_done",{flags:Array.isArray(r.flags)?r.flags.length:0});
     $("#result-card").scrollIntoView({behavior:"smooth",block:"start"});
   }catch(e){
     if(e?.code!=="cancelled")showErr(errText(e));
@@ -1033,7 +1039,7 @@ $("#share-form").addEventListener("submit",async e=>{
       finalBill:doc.finalBill,estimate:doc.estimate,discharge:doc.discharge,goAgain:doc.goAgain,tip:doc.tip,doctor:doc.doctor,dept:doc.dept,
       receipt:billMode==="bill"?readInfo?.receipt||null:null,turnstile:await botToken()}});
     const mine=mineMap();mine[res.id]=res.removalToken;store.set("ow_mine",JSON.stringify(mine));
-    const backedNow=!!res.billBacked;
+    const backedNow=!!res.billBacked;track("review_shared",{bill_backed:backedNow,hospital_id:hid});
     refresh();
     const hname=hospLabel(selHosp);
     resetShare();
@@ -1144,6 +1150,7 @@ function renderDetail(){
   $("#h-back").onclick=()=>{currentHosp=null;setUrl("");renderData();window.scrollTo({top:0})};
 }
 function openHospital(id){
+  track("hospital_view",{hospital_id:id});
   currentHosp=id;detailCat="";detailDoc="";
   setUrl("#h-"+id);
   renderData();window.scrollTo({top:0});
