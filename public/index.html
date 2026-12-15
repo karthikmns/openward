@@ -27,31 +27,36 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: a patient's case file — a narrow reading column with a sticky tab strip; bill figures set in mono like a hospital printout. */
+/* Layout: a patient's case file — a calm reading column with tabular monospace bill figures and tactile cards. */
 :root{
-  --bg:#EEF3F1; --surface:#FFFFFF; --sunk:#E3EBE8; --line:#CBD8D4;
-  --ink:#16292A; --muted:#566B6B; --accent:#1C6E5A; --accent-ink:#FFFFFF; --accent-soft:#D5EBE3;
-  --high:#B23A26; --high-soft:#F6DED8; --mid:#9A6A0B; --mid-soft:#F5E8C8; --check:#35657F; --check-soft:#DCE8EF;
+  color-scheme:light dark;
+  --bg:#EDF2F0; --surface:#FFFFFF; --sunk:#E2EAE7; --line:#C9D6D2; --line-soft:#DCE5E2;
+  --ink:#142627; --muted:#506566; --accent:#186652; --accent-hover:#125242; --accent-ink:#FFFFFF; --accent-soft:#D4ECE4;
+  --high:#B23A26; --high-soft:#F7DFDA; --mid:#946208; --mid-soft:#F6E9C9; --check:#2F5E78; --check-soft:#DCE9F0;
+  --shadow-sm:0 1px 2px rgba(20,38,39,.05),0 1px 1px rgba(20,38,39,.03);
+  --shadow-md:0 4px 12px rgba(20,38,39,.08),0 1px 3px rgba(20,38,39,.04);
   --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
   --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-  --r:10px;
+  --r:12px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E1616; --surface:#152121; --sunk:#1B2A2A; --line:#2A3C3B;
-  --ink:#E2ECE9; --muted:#95AAA6; --accent:#52C29E; --accent-ink:#06201A; --accent-soft:#1D3A32;
-  --high:#F08A73; --high-soft:#3A1F1A; --mid:#E6B653; --mid-soft:#352A12; --check:#86B8D4; --check-soft:#18303D;
+  --bg:#0D1515; --surface:#152020; --sunk:#1B2929; --line:#2B3E3D; --line-soft:#223231;
+  --ink:#E5EFECE6; --muted:#97ADA9; --accent:#4EC09B; --accent-hover:#62CCA9; --accent-ink:#052019; --accent-soft:#1A3A31;
+  --high:#F08A73; --high-soft:#3B1F1A; --mid:#E7B754; --mid-soft:#362A12; --check:#86B8D4; --check-soft:#18303D;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25); --shadow-md:0 6px 18px rgba(0,0,0,.35);
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0E1616; --surface:#152121; --sunk:#1B2A2A; --line:#2A3C3B;
-  --ink:#E2ECE9; --muted:#95AAA6; --accent:#52C29E; --accent-ink:#06201A; --accent-soft:#1D3A32;
-  --high:#F08A73; --high-soft:#3A1F1A; --mid:#E6B653; --mid-soft:#352A12; --check:#86B8D4; --check-soft:#18303D;
+  --bg:#0D1515; --surface:#152020; --sunk:#1B2929; --line:#2B3E3D; --line-soft:#223231;
+  --ink:#E5EFECE6; --muted:#97ADA9; --accent:#4EC09B; --accent-hover:#62CCA9; --accent-ink:#052019; --accent-soft:#1A3A31;
+  --high:#F08A73; --high-soft:#3B1F1A; --mid:#E7B754; --mid-soft:#362A12; --check:#86B8D4; --check-soft:#18303D;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25); --shadow-md:0 6px 18px rgba(0,0,0,.35);
   color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
-.wrap{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:0 48px}
-h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
-h1{font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin:0 auto;padding-inline:16px;padding-block:0 56px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0;letter-spacing:-.015em}
+h1{font-size:1.75rem;font-weight:700}
 h2{font-size:1.35rem;font-weight:600}
 h3{font-size:1.05rem;font-weight:600}
 p{margin:0}
@@ -60,28 +65,98 @@ a{color:var(--accent)}
 .small{font-size:.875rem}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
-header.top{padding-block:28px 14px;display:grid;gap:8px}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
-.tag .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
-nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:-16px;padding-inline:16px;display:flex;gap:4px;overflow-x:auto}
-nav.tabs button{font:600 .95rem var(--display);background:none;border:0;color:var(--muted);padding:12px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
-nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
-nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-section.panel{padding-block:24px;display:grid;gap:22px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;min-width:0}
-.btn{font:600 .95rem var(--body);border-radius:8px;padding:11px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.visually-hidden:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
+/* Header */
+header.top{padding-block:24px 16px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line-soft);margin-bottom:4px}
+header.top .brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none;box-shadow:var(--shadow-sm)}
+.brand-text{display:grid;gap:2px;min-width:0}
+.brand-sub{font-size:.85rem;color:var(--muted);line-height:1.3}
+header.top .head-actions{display:flex;gap:8px;align-items:center;flex:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.panel{padding-block:20px;display:grid;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;min-width:0;box-shadow:var(--shadow-sm)}
+.btn{font:600 .93rem var(--body);border-radius:9px;padding:10px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;justify-content:center;transition:background .15s ease,border-color .15s ease,transform .12s ease,box-shadow .15s ease}
+.btn:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:active:not(:disabled){transform:translateY(1px)}
 a.btn{text-decoration:none}
 .btn.ghost{background:transparent;color:var(--accent)}
-.btn.quiet{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover:not(:disabled){background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.btn.quiet{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn.quiet:hover:not(:disabled){background:var(--sunk);border-color:var(--line)}
+.btn.sm{padding:7px 12px;font-size:.85rem;border-radius:8px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-/* Guide */
-.stages{display:grid;gap:14px;counter-reset:stage}
-.stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 18px 56px;position:relative;display:grid;gap:10px}
-.stage::before{counter-increment:stage;content:counter(stage);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 .9rem var(--display);display:grid;place-items:center}
+/* Hero actions */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.action{all:unset;box-sizing:border-box;cursor:pointer;border-radius:var(--r);padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-sm);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease,background .15s ease}
+.action:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);border-color:var(--accent)}
+.action:active{transform:translateY(0)}
+.action:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.action .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.action .copy{display:grid;gap:2px;min-width:0}
+.action .t{font:700 1.04rem var(--display);line-height:1.2}
+.action .sub{font-size:.84rem;color:var(--muted);line-height:1.35}
+.action.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.action.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.action.primary .ico{background:rgba(255,255,255,.16);color:var(--accent-ink)}
+.action.primary .sub{color:var(--accent-ink);opacity:.88}
+/* Discovery: summary, treatment comparison, search & filter chips */
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.summary{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted)}
+.summary b{color:var(--ink);font-family:var(--mono);font-weight:600}
+.discover-box{display:grid;gap:10px}
+.searchrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.searchrow select{width:auto;min-width:9.5rem}
+.search-wrap{position:relative;display:grid}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search-wrap input[type=text]{padding-left:38px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fchip{font:500 .83rem var(--body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .12s ease,border-color .12s ease,color .12s ease}
+.fchip:hover{background:var(--sunk)}
+.fchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.fchip .ct{font-family:var(--mono);font-size:.76rem;opacity:.75}
+.treat-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.treat-bar .fchip{white-space:nowrap;flex:none}
+.treat-summary{background:var(--accent-soft);border:1px solid var(--line-soft);border-radius:var(--r);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.treat-summary .ts-main{display:grid;gap:2px}
+.treat-summary .ts-val{font-family:var(--mono);font-weight:600;color:var(--accent)}
+/* Hospital list */
+.hlist{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+.hrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line-soft);min-width:0;transition:background .12s ease}
+.hrow:last-child{border-bottom:0}
+.hrow:hover{background:var(--sunk)}
+.hrow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.hrow .l{display:grid;gap:3px;min-width:0}
+.hrow .nm{font:600 1.02rem var(--display);overflow-wrap:anywhere;line-height:1.25}
+.hrow .ar{font-size:.84rem;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hrow .r{text-align:right;display:grid;gap:2px;font-size:.82rem;white-space:nowrap;color:var(--muted);justify-items:end}
+.hrow .r b{font-family:var(--mono);font-weight:600;font-size:.94rem;color:var(--ink)}
+.hrow .r .bill-pill{font-family:var(--mono);font-weight:600;font-size:.9rem;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:6px}
+.hrow .r .first-cta{color:var(--accent);font-weight:600;font-size:.82rem}
+.gov{font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--check-soft);color:var(--check);padding:1px 6px;border-radius:4px}
+.nudge-card{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.nudge-card .nc-copy{display:grid;gap:2px}
+/* Guide native dialog */
+dialog.sheet{margin:0;padding:0;border:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:transparent;color:var(--ink)}
+dialog.sheet:modal{overscroll-behavior:contain}
+dialog.sheet::backdrop{background:rgba(13,21,21,.52);backdrop-filter:blur(2px);overflow:hidden;overscroll-behavior:contain}
+dialog.sheet[open]{display:flex;justify-content:center;align-items:flex-start}
+.sheet-box{width:100%;max-width:780px;height:100%;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:var(--shadow-md)}
+.sheet-in{padding-inline:16px;padding-block:0 44px;display:grid;gap:16px}
+.sheet-bar{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px;border-bottom:1px solid var(--line)}
+.sheet-bar h1{font-size:1.35rem}
+.stages{display:grid;gap:12px;counter-reset:stage}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 16px 56px;position:relative;display:grid;gap:10px;box-shadow:var(--shadow-sm)}
+.stage::before{counter-increment:stage;content:counter(stage);position:absolute;left:16px;top:15px;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 .9rem var(--display);display:grid;place-items:center}
 .stage ul{margin:0;padding-left:18px;display:grid;gap:8px}
 .stage li::marker{color:var(--accent)}
-.rule{background:var(--sunk);border-radius:8px;padding:12px 14px;font-size:.93rem}
+details.stage>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.stage>summary::-webkit-details-marker{display:none}
+details.stage>summary::after{content:"+";font:600 1.3rem var(--display);color:var(--accent)}
+details.stage[open]>summary::after{content:"−"}
+details.stage:not([open]){gap:0}
+.rule{background:var(--sunk);border-radius:8px;padding:12px 14px;font-size:.92rem}
 .rule b{font-family:var(--display)}
 .ladder{display:grid;gap:0;margin:0;padding:0;list-style:none}
 .ladder li{padding:10px 0 10px 18px;border-left:2px solid var(--line);position:relative}
@@ -90,22 +165,26 @@ a.btn{text-decoration:none}
 .sources{font-size:.85rem;color:var(--muted);display:grid;gap:6px}
 .sources ul{margin:0;padding-left:18px}
 /* Checker */
-.drop{border:2px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;display:grid;gap:10px;justify-items:center;background:var(--surface)}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:24px;text-align:center;display:grid;gap:10px;justify-items:center;background:var(--bg);transition:border-color .15s ease,background .15s ease}
 .drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap}
 .thumbs img{width:64px;height:84px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--sunk)}
-textarea,input[type=text],input[type=number],input[type=month],select{width:100%;font:1rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-textarea{resize:vertical;min-height:72px}
+textarea,input[type=text],input[type=number],input[type=month],input[type=password],select{width:100%;font:1rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 12px;transition:border-color .15s ease,box-shadow .15s ease}
+textarea:focus,input[type=text]:focus,input[type=number]:focus,input[type=month]:focus,input[type=password]:focus,select:focus{border-color:var(--accent)}
+:is(input,select,textarea):is(:user-invalid,.user-invalid-fallback){border-color:var(--high);background:var(--high-soft)}
+textarea{resize:vertical;min-height:76px}
 .status{display:flex;gap:10px;align-items:center;font-size:.95rem}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:spin 1s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
 .result{display:grid;gap:16px}
-.example-flag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--mid-soft);color:var(--mid);padding:3px 8px;border-radius:4px}
-.billhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.example-flag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--mid-soft);color:var(--mid);padding:3px 8px;border-radius:5px}
+.flag-sum{background:var(--high-soft);border-radius:9px;padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.flag-sum b{font-family:var(--mono);font-size:1.1rem;color:var(--high)}
+.billhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;background:var(--bg);border-radius:9px;padding:12px 14px}
 .billhead div{display:grid;gap:2px;min-width:0}
-.billhead .v{font-family:var(--mono);font-size:1.05rem;overflow-wrap:anywhere}
-.flag{display:grid;gap:6px;padding:14px 14px 14px 16px;border-radius:8px;border-left:4px solid var(--check);background:var(--check-soft)}
+.billhead .v{font-family:var(--mono);font-size:1.02rem;font-weight:500;overflow-wrap:anywhere}
+.flag{display:grid;gap:6px;padding:14px 14px 14px 16px;border-radius:9px;border-left:4px solid var(--check);background:var(--check-soft)}
 .flag.high{border-left-color:var(--high);background:var(--high-soft)}
 .flag.medium{border-left-color:var(--mid);background:var(--mid-soft)}
 .flag .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -114,99 +193,108 @@ textarea{resize:vertical;min-height:72px}
 .flag .ask{font-size:.93rem}
 .flag .ask b{font-weight:600}
 ol.qs{margin:0;padding-left:20px;display:grid;gap:6px}
-/* Data */
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:4px}
-.tile .n{font-family:var(--display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--sunk)}
-td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
-tr:last-child td{border-bottom:0}
+/* Detail & Entries */
 .empty{text-align:center;padding:28px 18px;display:grid;gap:10px;justify-items:center}
 .entries{display:grid;gap:10px}
-.entry{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px}
-.entry .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;display:grid;gap:9px;box-shadow:var(--shadow-sm)}
+.entry.is-hidden{opacity:.65;border-style:dashed}
+.entry .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:.78rem;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--ink)}
 .chip.ok{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.facts{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem}
-.facts span b{font-family:var(--mono);font-weight:500}
-/* Form */
-form.share{display:grid;gap:18px}
-fieldset{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0;display:grid;gap:14px;background:var(--surface);min-width:0}
-legend{font-family:var(--display);font-weight:600;padding:0 6px}
-.field{display:grid;gap:6px;min-width:0}
-.field label,.field .lab{font-weight:600;font-size:.93rem}
-.hint{font-size:.83rem;color:var(--muted)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.pick{display:flex;flex-wrap:wrap;gap:8px}
-.pick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.9rem;cursor:pointer;background:var(--bg)}
-.pick input{accent-color:var(--accent)}
-.pick label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
-.stars{display:flex;gap:6px}
-.stars label{border:1px solid var(--line);border-radius:6px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;font-family:var(--mono);background:var(--bg)}
-.stars input{position:absolute;opacity:0;pointer-events:none}
-.stars label:has(input:checked){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.stars label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-.consent{display:flex;gap:10px;align-items:flex-start;font-size:.93rem}
-.consent input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px;flex:none}
-.notice{border-radius:8px;padding:12px 14px;background:var(--sunk);font-size:.93rem}
-.notice.good{background:var(--accent-soft)}
-.notice.bad{background:var(--high-soft)}
-.matched{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--accent);font-weight:600}
-/* Quick share flow */
-.steps{display:grid;gap:14px;counter-reset:qs}
-.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 16px 54px;position:relative;display:grid;gap:12px;min-width:0}
-.step::before{counter-increment:qs;content:counter(qs);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 .9rem var(--display);display:grid;place-items:center}
-.step.done::before{content:"✓";background:var(--accent);color:var(--accent-ink)}
-.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:600 .9rem var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px;justify-self:start}
-.picked{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-weight:600}
-.hosp-list{display:grid;max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.hosp-list button{all:unset;cursor:pointer;padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:1px}
-.hosp-list button:last-child{border-bottom:0}
-.hosp-list button:hover,.hosp-list button:focus-visible{background:var(--sunk)}
-.hosp-list .a{font-size:.83rem;color:var(--muted)}
-.hosp-list .none{padding:12px;color:var(--muted);font-size:.9rem}
-.suggest{display:grid;gap:8px;background:var(--sunk);border-radius:8px;padding:12px}
-.readbox{display:grid;gap:12px;border-top:1px dashed var(--line);padding-top:12px}
-.taprow{display:grid;gap:6px}
-.toggle{display:inline-flex;gap:8px;align-items:center;font-size:.9rem}
-.toggle input{accent-color:var(--accent);width:18px;height:18px}
-.pending{display:grid;gap:8px}
-.pending .item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.pending .item:last-child{border-bottom:0}
-@media (max-width:480px){.step{padding-left:16px;padding-top:52px}}
-.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.hcard{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:4px;align-content:start;min-width:0}
-.hcard:hover{border-color:var(--accent)}
-.hcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.hname{font:600 1.05rem var(--display);line-height:1.25}
-.harea{color:var(--muted);font-size:.9rem}
-.hmeta{font-size:.9rem;margin-top:6px}
-.okt{color:var(--accent);font-weight:600}
-.linkish{color:var(--accent);font-weight:600}
-.hbar{display:block;height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;margin-top:4px}
-.hbar span{display:block;height:100%;background:var(--accent);border-radius:3px}
-.hhead{gap:8px}
-.dchip{border:1px solid var(--line);cursor:pointer;font:inherit;font-size:.82rem}
+.chip.warn{background:var(--mid-soft);color:var(--mid);font-weight:600}
+.facts{display:flex;gap:14px;flex-wrap:wrap;font-size:.92rem;align-items:baseline}
+.facts span b{font-family:var(--mono);font-weight:600}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats3 .st{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;display:grid;gap:4px;min-width:0;align-content:start;box-shadow:var(--shadow-sm)}
+.stats3 .st b{font:700 1.4rem var(--display);font-variant-numeric:tabular-nums;line-height:1.1}
+.stats3 .st span{font-size:.78rem;color:var(--muted);line-height:1.3}
+.stat-bar{height:5px;border-radius:999px;background:var(--sunk);overflow:hidden;margin-top:4px}
+.stat-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.stat-bar.bad i{background:var(--high)}
+.stat-bar.mid i{background:var(--mid)}
+.costs{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+.costs .ch{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 14px;background:var(--sunk);font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.crow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 14px;border-top:1px solid var(--line-soft);align-items:center;transition:background .12s ease}
+.crow:hover{background:var(--sunk)}
+.crow.on{background:var(--accent-soft)}
+.crow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.crow .m{font-family:var(--mono);font-weight:600;text-align:right;white-space:nowrap}
+.crow .sm{display:block;font-size:.8rem;color:var(--muted)}
+.crow .bench{font-size:.76rem;color:var(--accent);font-weight:500}
+.hhead{gap:10px}
+.dchip{border:1px solid var(--line);cursor:pointer;font:inherit;font-size:.82rem;background:var(--surface)}
 .dchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .verdicts{display:flex;gap:6px;flex-wrap:wrap}
 .verdicts .v{font-size:.82rem;padding:3px 9px;border-radius:6px;background:var(--sunk)}
-.verdicts .v.good{background:var(--accent-soft);color:var(--accent)}
-.verdicts .v.bad{background:var(--high-soft);color:var(--high)}
-/* Privacy and cover-up */
-.privacy{display:grid;gap:8px;background:var(--sunk);border-radius:8px;padding:14px}
-.privacy .label{color:var(--accent)}
-.privacy ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.9rem}
+.verdicts .v.good{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.verdicts .v.bad{background:var(--high-soft);color:var(--high);font-weight:500}
+.okt{color:var(--accent);font-weight:600}
+/* Share Form */
+form.share{display:grid;gap:16px}
+.prog-wrap{display:grid;gap:6px}
+.prog-meta{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);font-weight:500}
+.prog-bar{height:6px;border-radius:999px;background:var(--sunk);overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:999px;width:0%;transition:width .25s ease}
+.field{display:grid;gap:6px;min-width:0}
+.field label,.field .lab{font-weight:600;font-size:.9rem}
+.hint{font-size:.83rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.9rem;cursor:pointer;background:var(--bg);transition:background .12s ease,border-color .12s ease}
+.pick label:hover{border-color:var(--accent)}
+.pick input{accent-color:var(--accent)}
+.pick label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-card{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;display:grid;gap:3px;background:var(--bg);transition:border-color .15s ease,background .15s ease}
+.mode-card:hover{border-color:var(--accent)}
+.mode-card.active{border-color:var(--accent);background:var(--accent-soft)}
+.mode-card b{font-family:var(--display);font-size:.98rem}
+.mode-card span{font-size:.81rem;color:var(--muted);line-height:1.35}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchip{font:500 .82rem var(--body);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:background .12s ease,border-color .12s ease}
+.qchip:hover{border-color:var(--accent)}
+.qchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+details.opt-fields{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:12px}
+details.opt-fields>summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--accent);list-style:none}
+details.opt-fields>summary::-webkit-details-marker{display:none}
+.notice{border-radius:9px;padding:12px 14px;background:var(--sunk);font-size:.93rem}
+.notice.good{background:var(--accent-soft)}
+.notice.bad{background:var(--high-soft);color:var(--high)}
+.matched{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--accent);font-weight:600}
+/* Quick share flow */
+.steps{display:grid;gap:14px;counter-reset:qs}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 18px 56px;position:relative;display:grid;gap:12px;min-width:0;box-shadow:var(--shadow-sm)}
+.step::before{counter-increment:qs;content:counter(qs);position:absolute;left:15px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 .9rem var(--display);display:grid;place-items:center;transition:background .15s ease,color .15s ease}
+.step.done::before{content:"✓";background:var(--accent);color:var(--accent-ink)}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:600 .9rem var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px;justify-self:start}
+.picked{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--accent-soft);border-radius:9px;padding:10px 13px;font-weight:600}
+.hosp-list{display:grid;max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.hosp-list button{all:unset;cursor:pointer;padding:10px 12px;border-bottom:1px solid var(--line-soft);display:grid;gap:1px}
+.hosp-list button:last-child{border-bottom:0}
+.hosp-list button:hover,.hosp-list button:focus-visible{background:var(--sunk)}
+.hosp-list .a{font-size:.82rem;color:var(--muted)}
+.hosp-list .none{padding:12px;color:var(--muted);font-size:.9rem}
+.suggest{display:grid;gap:8px;background:var(--sunk);border-radius:9px;padding:12px}
+.readbox{display:grid;gap:12px;border-top:1px dashed var(--line);padding-top:12px}
+.taprow{display:grid;gap:6px}
+.pending{display:grid;gap:8px}
+.pending .item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.pending .item:last-child{border-bottom:0}
+/* Privacy & Redactor */
+.privacy{display:grid;gap:8px;background:var(--sunk);border-radius:9px;padding:12px 14px}
+.privacy ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.88rem}
 .privacy li::marker{color:var(--accent)}
+details.privacy>summary{cursor:pointer;list-style:none;font-size:.89rem;line-height:1.45}
+details.privacy>summary::-webkit-details-marker{display:none}
+details.privacy>summary .how{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+details.privacy[open]>summary .how{display:none}
 .redact{display:grid;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);min-width:0}
 .rd-head{display:grid;gap:4px}
 .rd-stage{background:var(--sunk);border-radius:8px;padding:8px;display:grid;place-items:center;min-width:0}
 .rd-canvas{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;touch-action:none;cursor:crosshair;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
 .rd-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rd-bar .btn{padding:8px 12px}
+.rd-bar .btn{padding:7px 11px;font-size:.85rem}
 .rd-info{flex:1;min-width:120px;text-align:center}
 .rd-sum{padding:8px 10px;border-radius:6px;background:var(--mid-soft);color:var(--ink)}
 .rd-sum.ok{background:var(--accent-soft)}
@@ -214,69 +302,32 @@ legend{font-family:var(--display);font-weight:600;padding:0 6px}
 .preview dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:.9rem}
 .preview dt{color:var(--muted)}
 .preview dd{margin:0;overflow-wrap:anywhere}
-/* Home */
-header.top{grid-template-columns:1fr auto;align-items:start}
-header.top .brand{display:grid;gap:6px;min-width:0}
-.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.action{all:unset;box-sizing:border-box;cursor:pointer;border-radius:var(--r);padding:16px;display:grid;gap:4px;border:1px solid var(--line);background:var(--surface)}
-.action.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.action.primary .sub{color:var(--accent-ink);opacity:.85}
-.action .t{font:600 1.1rem var(--display)}
-.action .sub{font-size:.9rem;color:var(--muted)}
-.action:hover{filter:brightness(1.04)}
-.action:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.summary{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;color:var(--muted)}
-.summary b{color:var(--ink);font-family:var(--mono);font-weight:500}
-.searchrow{display:grid;grid-template-columns:1fr auto;gap:8px}
-.searchrow select{width:auto;max-width:9.5rem}
-/* Tips sheet */
-.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.sheet-in{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:0 40px;display:grid;gap:16px}
-.sheet-bar{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px;border-bottom:1px solid var(--line)}
-details.stage>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
-details.stage>summary::-webkit-details-marker{display:none}
-details.stage>summary::after{content:"+";font:600 1.3rem var(--display);color:var(--accent)}
-details.stage[open]>summary::after{content:"−"}
-details.stage:not([open]){gap:0}
-footer.foot{border-top:1px solid var(--line);padding-block:20px;margin-top:8px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
-@media (max-width:480px){h1{font-size:1.6rem}.stage{padding-left:18px;padding-top:54px}.card{padding:16px}}
-@media (max-width:480px){details.stage{padding:16px 16px 16px 52px}details.stage::before{top:14px;left:14px}
-  .step{padding:16px 14px 16px 50px}.step::before{top:14px;left:12px}.rd-stage{padding:4px}.redact{padding:10px}}
-.hlist{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.hrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);min-width:0}
-.hrow:last-child{border-bottom:0}
-.hrow:hover{background:var(--sunk)}
-.hrow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.hrow .l{display:grid;gap:2px;min-width:0}
-.hrow .nm{font:600 1rem var(--display);overflow-wrap:anywhere}
-.hrow .ar{font-size:.85rem;color:var(--muted)}
-.hrow .r{text-align:right;display:grid;gap:2px;font-size:.82rem;white-space:nowrap;color:var(--muted)}
-.hrow .r b{font-family:var(--mono);font-weight:500;font-size:.95rem;color:var(--ink)}
-.gov{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--check);margin-left:6px}
-.actions{grid-template-columns:1fr 1fr}
-.action{padding:14px}
-.action .t{font-size:1rem}
-.action .sub{font-size:.82rem}
-.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stats3 div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:2px;min-width:0;align-content:start}
-.stats3 b{font:700 1.3rem var(--display);font-variant-numeric:tabular-nums}
-.stats3 span{font-size:.78rem;color:var(--muted);line-height:1.3}
-.costs{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.costs .ch{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 14px;background:var(--sunk);font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
-.crow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
-.crow:hover{background:var(--sunk)}
-.crow.on{background:var(--accent-soft)}
-.crow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.crow .m{font-family:var(--mono);text-align:right;white-space:nowrap}
-.crow .sm{display:block;font-size:.8rem;color:var(--muted)}
-details.privacy>summary{cursor:pointer;list-style:none;font-size:.9rem;line-height:1.45}
-details.privacy>summary::-webkit-details-marker{display:none}
-details.privacy>summary .how{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-details.privacy[open]>summary .how{display:none}
-.quicksum{display:grid;gap:6px;background:var(--accent-soft);border-radius:var(--r);padding:14px 16px}
-form.quick #step-hosp,form.quick #step-bill{display:none}
 details.preview>summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--accent)}
 details.preview[open]>summary{margin-bottom:8px}
+.quicksum{display:grid;gap:6px;background:var(--accent-soft);border-radius:var(--r);padding:14px 16px}
+form.quick #step-hosp,form.quick #step-bill{display:none}
+footer.foot{border-top:1px solid var(--line);padding-block:22px;margin-top:10px;font-size:.84rem;color:var(--muted);display:grid;gap:8px}
+/* Mobile */
+@media (max-width:540px){
+  h1{font-size:1.5rem}
+  .actions{grid-template-columns:1fr}
+  .mode-cards{grid-template-columns:1fr}
+  .stats3{grid-template-columns:1fr}
+  .searchrow{grid-template-columns:1fr}
+  .searchrow select{width:100%}
+  .card{padding:15px}
+  details.stage{padding:14px 14px 14px 50px}
+  details.stage::before{top:13px;left:13px}
+  .step{padding:16px 14px 16px 50px}
+  .step::before{top:14px;left:12px}
+  .rd-stage{padding:4px}
+  .redact{padding:10px}
+}
+@media print{
+  header.top .head-actions,footer.foot,.actions,.discover-box,.nudge-card,#chk-tools,#h-back,#to-share,#copy-qs,.btn,.linkbtn{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.entry,.flag{box-shadow:none;break-inside:avoid}
+}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -288,11 +339,17 @@ details.preview[open]>summary{margin-bottom:8px}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <span class="tag"><span class="dot"></span>Pilot · Hyderabad</span>
-      <h1><a href="#" data-go="data" style="color:inherit;text-decoration:none">Open Ward</a></h1>
-      <p class="muted">Hyderabad hospitals, reviewed with real bills.</p>
+      <a href="/" data-go="data" class="brand-mark" aria-label="Open Ward home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+      </a>
+      <div class="brand-text">
+        <h1><a href="/" data-go="data" style="color:inherit;text-decoration:none">Open Ward</a></h1>
+        <p class="brand-sub">Hyderabad hospital bills &amp; patient reviews</p>
+      </div>
     </div>
-    <button type="button" class="btn quiet" data-tips="">Patient tips</button>
+    <div class="head-actions">
+      <button type="button" class="btn quiet sm" data-tips="">Patient tips</button>
+    </div>
   </header>
   <div class="card" id="admin-login" hidden>
     <h3>Owner sign-in</h3>
@@ -308,9 +365,10 @@ details.preview[open]>summary{margin-bottom:8px}
 
 
   <!-- ============ GUIDE ============ -->
-  <section class="sheet" id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" hidden>
+  <dialog class="sheet" id="guide" closedby="any" aria-labelledby="guide-title">
+   <div class="sheet-box">
    <div class="sheet-in">
-    <div class="sheet-bar"><h2 id="guide-title">Patient tips</h2><button type="button" class="btn quiet" id="guide-close">Close</button></div>
+    <div class="sheet-bar"><h1 id="guide-title">Patient tips</h1><form method="dialog"><button type="submit" class="btn quiet sm" id="guide-close" autofocus>Close</button></form></div>
     <div class="card">
       <h3>Before, during and after a hospital stay</h3>
       <p>This is written from the patient's side of the counter. Most of it applies to any private hospital in Hyderabad. Where a rule comes from IRDAI or the national Charter of Patients' Rights, it is marked.</p>
@@ -377,6 +435,14 @@ details.preview[open]>summary{margin-bottom:8px}
       </details>
     </div>
 
+    <div class="nudge-card">
+      <div class="nc-copy">
+        <b>Recently discharged from a Hyderabad hospital?</b>
+        <span class="small muted">Share what you paid in 30 seconds to help the next family.</span>
+      </div>
+      <button type="button" class="btn sm" data-go="share">Add a review</button>
+    </div>
+
     <div class="sources">
       <p class="label">Sources, checked 30 Sep 2026</p>
       <ul>
@@ -388,11 +454,12 @@ details.preview[open]>summary{margin-bottom:8px}
       <p>This is guidance from patients, not legal or medical advice. Rules change; check your own policy wording.</p>
     </div>
    </div>
-  </section>
+   </div>
+  </dialog>
 
   <!-- ============ CHECKER ============ -->
   <section class="panel" id="check" hidden>
-    <button type="button" class="linkbtn" data-go="data">← Hospitals</button>
+    <button type="button" class="linkbtn" data-go="data">← All hospitals</button>
     <div class="card">
       <h2>Check a hospital bill</h2>
       <p>Upload photos or a PDF of the itemised bill. Cover personal details, then Claude reads it and lists what to ask the billing desk about.</p>
@@ -431,29 +498,69 @@ details.preview[open]>summary{margin-bottom:8px}
     <div id="pending-box" class="card" hidden></div>
     <div id="h-list-view" style="display:grid;gap:14px">
       <div class="actions">
-        <button type="button" class="action primary" data-go="check"><span class="t">Check my bill</span><span class="sub">Spot overcharges in a minute</span></button>
-        <button type="button" class="action" data-go="share"><span class="t">Review a hospital</span><span class="sub">30 seconds, helps others</span></button>
+        <button type="button" class="action primary" data-go="share">
+          <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <span class="copy"><span class="t">Review a hospital</span><span class="sub">30 seconds · with or without a bill</span></span>
+        </button>
+        <button type="button" class="action" data-go="check">
+          <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></span>
+          <span class="copy"><span class="t">Check my bill</span><span class="sub">Spot overcharges &amp; errors free</span></span>
+        </button>
       </div>
-      <div style="display:grid;gap:8px">
-        <h2>Hospitals</h2>
-        <div class="summary" id="h-summary"></div>
+
+      <div class="discover-box">
+        <div class="section-head">
+          <h2>Find a hospital or treatment cost</h2>
+          <div class="summary" id="h-summary"></div>
+        </div>
+        <div class="searchrow">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="h-q" placeholder="Search hospital, area, or doctor: Yashoda, Kondapur" aria-label="Search hospitals" autocomplete="off">
+          </div>
+          <select id="h-sort" aria-label="Sort hospitals">
+            <option value="reviews">Most reviews</option>
+            <option value="again">Most would return</option>
+            <option value="cost">Lowest typical bill</option>
+            <option value="az">A to Z</option>
+          </select>
+        </div>
+        <div class="filters" id="h-filters" role="group" aria-label="Filter hospitals">
+          <button type="button" class="fchip" data-hfilter="all" aria-pressed="true">All</button>
+          <button type="button" class="fchip" data-hfilter="reviewed" aria-pressed="false">Has reviews <span class="ct" id="ct-reviewed"></span></button>
+          <button type="button" class="fchip" data-hfilter="private" aria-pressed="false">Private</button>
+          <button type="button" class="fchip" data-hfilter="government" aria-pressed="false">Government</button>
+        </div>
+        <div id="treat-wrap" hidden style="display:grid;gap:6px">
+          <span class="label">Compare bills by treatment</span>
+          <div class="treat-bar" id="treat-bar" role="group" aria-label="Compare by treatment"></div>
+        </div>
+        <div id="treat-summary" class="treat-summary" hidden></div>
       </div>
-      <div class="searchrow">
-        <input type="text" id="h-q" placeholder="Search name or area: Yashoda, Kondapur" aria-label="Search hospitals" autocomplete="off">
-        <select id="h-sort" aria-label="Sort hospitals"><option value="reviews">Most reviews</option><option value="again">Most would go again</option><option value="az">A to Z</option></select>
-      </div>
+
       <div id="h-cards"><div class="card empty"><h3>Loading hospitals</h3><p class="muted small">Every listed hospital in Hyderabad will appear here with its reviews.</p></div></div>
-      <p class="small muted">Hospital not listed? <a href="#v-share" data-go="share">Add a review</a> and suggest it there.</p>
+
+      <div class="nudge-card">
+        <div class="nc-copy">
+          <b>Stayed at a Hyderabad hospital recently?</b>
+          <span class="small muted">Every review helps another family know what to expect. Hospital not listed? You can suggest it in 10 seconds.</span>
+        </div>
+        <button type="button" class="btn sm" data-go="share">Share your stay</button>
+      </div>
     </div>
     <div id="h-detail-view" hidden style="display:grid;gap:16px"></div>
   </section>
 
   <!-- ============ SHARE ============ -->
   <section class="panel" id="share" hidden>
-    <button type="button" class="linkbtn" data-go="data">← Hospitals</button>
+    <button type="button" class="linkbtn" data-go="data">← All hospitals</button>
     <div class="card" id="share-intro">
       <h2>Review a hospital</h2>
-      <p>About 30 seconds. Your bill fills in most of it.</p>
+      <p>Takes about 30 seconds. No sign-up, no patient name stored.</p>
+      <div class="prog-wrap" id="share-prog">
+        <div class="prog-meta"><span id="prog-text">0 of 3 steps complete</span><span id="prog-pct" class="mono">0%</span></div>
+        <div class="prog-bar" aria-hidden="true"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
       <div class="privacy-slot"></div>
     </div>
     <div class="notice" id="share-gate" hidden></div>
@@ -477,13 +584,18 @@ details.preview[open]>summary{margin-bottom:8px}
         </div>
 
         <div class="step" id="step-bill">
-          <h3>Add the bill</h3>
-          <p class="hint">Photos or a PDF of the final itemised bill. You can add the first page of the discharge summary too; it usually names the treating doctor.</p>
-          <div class="row">
-            <label class="btn ghost" for="sh-file" id="sh-file-label">Upload pages</label>
-            <input id="sh-file" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
-            <button type="button" class="linkbtn" id="no-bill">No bill handy?</button>
+          <h3>Treatment &amp; bill</h3>
+          <div class="mode-cards" id="bill-modes">
+            <label class="mode-card" for="sh-file" id="sh-file-label">
+              <b>Upload bill (fastest)</b>
+              <span>Auto-fills details &amp; earns the <span class="okt">Bill-backed</span> badge. Never stored.</span>
+            </label>
+            <button type="button" class="mode-card" id="no-bill">
+              <b>No bill handy</b>
+              <span>Enter just treatment, total &amp; month in 15 seconds.</span>
+            </button>
           </div>
+          <input id="sh-file" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
           <div class="redact" id="sh-redact" hidden></div>
           <div class="row" id="sh-read-row" hidden><button type="button" class="btn" id="sh-read">Read the covered pages</button></div>
           <div class="status" id="sh-status" hidden><span class="spin"></span><span id="sh-status-text">Reading the bill…</span></div>
@@ -491,16 +603,29 @@ details.preview[open]>summary{margin-bottom:8px}
           <div class="readbox" id="read-box" hidden>
             <div class="matched" id="read-badge"></div>
             <p class="hint" id="read-note"></p>
-            <div class="grid2">
-              <div class="field"><label for="f-cat">Treatment</label><select id="f-cat"></select></div>
-              <div class="field"><label for="f-final">Final bill (₹)</label><input type="text" id="f-final" inputmode="numeric" placeholder="1,92,400"></div>
-              <div class="field"><label for="f-month">Month of admission</label><input type="month" id="f-month"></div>
-              <div class="field"><label for="f-days">Days admitted</label><input type="number" id="f-days" min="0" max="365" inputmode="numeric"></div>
-              <div class="field"><label for="f-pay">Paid by</label><select id="f-pay"><option>Cashless insurance</option><option>Insurance reimbursement</option><option>Paid ourselves</option><option>Aarogyasri</option><option>CGHS / ECHS / ESI</option><option>Employer arrangement</option></select></div>
-              <div class="field"><label for="f-doc">Treating doctor <span class="muted">(optional)</span></label><input type="text" id="f-doc" maxlength="60" placeholder="e.g. Dr. R. Kumar"></div>
-              <div class="field"><label for="f-dept">Department <span class="muted">(optional)</span></label><input type="text" id="f-dept" maxlength="40" placeholder="e.g. Cardiology"></div>
+            <div class="field">
+              <label for="f-cat">Treatment</label>
+              <div class="qchips" id="cat-quick" role="group" aria-label="Common treatments"></div>
+              <select id="f-cat" required></select>
             </div>
-            <p class="hint">The doctor is shown only as who treated the patient. Your review rates the hospital, not the doctor.</p>
+            <div class="grid2">
+              <div class="field"><label for="f-final">Final bill (₹)</label><input type="text" id="f-final" inputmode="numeric" placeholder="e.g. 1,92,400" required></div>
+              <div class="field"><label for="f-pay">Paid by</label><select id="f-pay"><option>Cashless insurance</option><option>Insurance reimbursement</option><option>Paid ourselves</option><option>Aarogyasri</option><option>CGHS / ECHS / ESI</option><option>Employer arrangement</option></select></div>
+            </div>
+            <div class="field">
+              <label for="f-month">Month of admission</label>
+              <div class="qchips" id="month-quick" role="group" aria-label="Quick month select"></div>
+              <input type="month" id="f-month" required>
+            </div>
+            <details class="opt-fields" id="opt-fields">
+              <summary>+ Add days admitted, treating doctor or department (optional)</summary>
+              <div class="grid2">
+                <div class="field"><label for="f-days">Days admitted</label><input type="number" id="f-days" min="0" max="365" inputmode="numeric" placeholder="e.g. 3"></div>
+                <div class="field"><label for="f-doc">Treating doctor</label><input type="text" id="f-doc" maxlength="60" placeholder="e.g. Dr. R. Kumar"></div>
+                <div class="field"><label for="f-dept">Department</label><input type="text" id="f-dept" maxlength="40" placeholder="e.g. Cardiology"></div>
+              </div>
+              <p class="hint">The doctor is shown only as who treated the patient. Your review rates the hospital, not the doctor.</p>
+            </details>
           </div>
         </div>
 
@@ -536,7 +661,7 @@ details.preview[open]>summary{margin-bottom:8px}
       <details class="preview" id="save-preview-box"><summary>See exactly what will be saved</summary><div id="save-preview"></div></details>
       <div class="notice bad" id="form-err" hidden></div>
       <div class="notice good" id="form-ok" hidden></div>
-      <div class="row"><button class="btn" type="submit" id="f-submit">Share</button></div>
+      <div class="row"><button class="btn" type="submit" id="f-submit">Share review</button></div>
       <p class="hint">By sharing, you confirm this is your own or your family's real experience.</p>
     </form>
   </section>
@@ -714,37 +839,82 @@ const PAYS=["Cashless insurance","Insurance reimbursement","Paid ourselves","Aar
 const EST={same:"About the same as estimate",bit:"A bit higher than estimate",much:"Much higher than estimate",none:"No estimate given"};
 const WAIT={lt2:"Discharge under 2 h","2to5":"Discharge 2–5 h",gt5:"Discharge over 5 h"};
 
-/* ---------- tabs ---------- */
+/* ---------- tabs & native dialog ---------- */
 const TABS=["check","data","share"];
 let currentHosp=null,detailCat="",detailDoc="",booted=false;
-function setUrl(h){try{h=h||"";const u=h.startsWith("#h-")?"/hospitals/"+h.slice(3):"/"+h;if(u!==location.pathname+location.hash)history.replaceState(null,"",u)}catch(e){}}
-function show(id){
+let homeFilter="all",homeCat="";
+function updateTitle(tab){
+  if(tab==="check")document.title="Check a hospital bill · Open Ward";
+  else if(tab==="share")document.title="Review a hospital · Open Ward";
+  else if(currentHosp){const h=hospById(currentHosp);document.title=h?`${hospLabel(h)}: bills & reviews · Open Ward`:"Open Ward · Hyderabad hospital bills and reviews"}
+  else document.title="Open Ward · Hyderabad hospital bills and reviews";
+}
+function setUrl(h,push=true){
+  try{
+    h=h||"";const u=h.startsWith("#h-")?"/hospitals/"+h.slice(3):"/"+h;
+    if(u!==location.pathname+location.hash){if(push&&booted)history.pushState(null,"",u);else history.replaceState(null,"",u)}
+  }catch(e){}
+}
+function show(id,{push=true}={}){
   id=(id||"").replace(/^v-/,"");
-  if(id.startsWith("h-")){currentHosp=id.slice(2);id="data"}
-  else if(id==="data")currentHosp=null;
   const wantTips=id==="guide";
-  if(!TABS.includes(id))id="data";
-  closeTips(true);
+  if(id.startsWith("h-")){currentHosp=id.slice(2);id="data"}
+  else{if(!TABS.includes(id))id="data";if(id==="data")currentHosp=null}
+  closeTips();
   if(wantTips)setTimeout(()=>openTips(),0);
   TABS.forEach(t=>{$("#"+t).hidden=t!==id});
-  setUrl(id==="data"?(currentHosp?"#h-"+currentHosp:""):"#v-"+id);
+  setUrl(id==="data"?(currentHosp?"#h-"+currentHosp:""):"#v-"+id,push);
+  updateTitle(id);
   if(id==="data"&&booted)renderData();
 }
-let tipsOpen=false;
-function openTips(anchor){
-  const sh=$("#guide");sh.hidden=false;tipsOpen=true;document.body.style.overflow="hidden";
-  const d=anchor?document.getElementById(anchor):null;
-  if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:"start"}),0)}else sh.scrollTop=0;
-  $("#guide-close").focus();
+function routeFromLocation(){
+  const p=(location.pathname.match(/^\/hospitals\/([a-z0-9-]+)\/?$/)||[])[1];
+  show(p?"h-"+p:(location.hash||"").slice(1),{push:false});
 }
-function closeTips(silent){if(!tipsOpen)return;$("#guide").hidden=true;tipsOpen=false;document.body.style.overflow=""}
-$("#guide-close").onclick=()=>closeTips();
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTips()});
+addEventListener("popstate",routeFromLocation);
+const guideDlg=$("#guide");
+if(!("closedBy" in HTMLDialogElement.prototype)){
+  let out=false;
+  const isOut=e=>{const b=guideDlg.querySelector(".sheet-box");if(!b)return false;const r=b.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+  guideDlg.addEventListener("pointerdown",e=>{out=isOut(e)});
+  guideDlg.addEventListener("pointerup",e=>{if(out&&isOut(e))guideDlg.close()});
+}
+function openTips(anchor){
+  if(!guideDlg.open)guideDlg.showModal();
+  const box=guideDlg.querySelector(".sheet-box");
+  const d=anchor?document.getElementById(anchor):null;
+  if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:"start"}),0)}else if(box)box.scrollTop=0;
+}
+function closeTips(){if(guideDlg.open)guideDlg.close()}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tips]");if(t){e.preventDefault();openTips(t.dataset.tips)}});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(a){e.preventDefault();show(a.dataset.go);window.scrollTo({top:0})}});
 
-$("#f-cat").innerHTML='<option value="">Choose…</option>'+CATS.map(c=>`<option>${esc(c)}</option>`).join("");
-$("#f-month").max=new Date().toISOString().slice(0,7);
+$("#f-cat").innerHTML='<option value="">All treatments…</option>'+CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+const QUICK_CATS=[
+  ["Normal delivery","Normal delivery"],
+  ["C-section","C-section"],
+  ["Medical admission (fever, dengue, infection)","Fever / infection"],
+  ["General surgery (gallbladder, hernia, appendix)","General surgery"],
+  ["Heart (angioplasty, bypass, valve)","Heart"],
+  ["ICU care","ICU"],
+  ["Joint replacement","Joint replacement"],
+  ["Other","Other"]
+];
+$("#cat-quick").innerHTML=QUICK_CATS.map(([v,lbl])=>`<button type="button" class="qchip" data-qcat="${esc(v)}">${esc(lbl)}</button>`).join("");
+const nowYM=new Date().toISOString().slice(0,7);
+$("#f-month").max=nowYM;
+const ymOffset=m=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-m);return d.toISOString().slice(0,7)};
+$("#month-quick").innerHTML=[[0,"This month"],[1,"Last month"],[2,"2 months ago"]].map(([o,lbl])=>`<button type="button" class="qchip" data-qmonth="${ymOffset(o)}">${lbl}</button>`).join("");
+function syncQuickChips(){
+  const cv=$("#f-cat").value,mv=$("#f-month").value;
+  document.querySelectorAll("[data-qcat]").forEach(b=>b.classList.toggle("on",b.dataset.qcat===cv));
+  document.querySelectorAll("[data-qmonth]").forEach(b=>b.classList.toggle("on",b.dataset.qmonth===mv));
+}
+$("#cat-quick").addEventListener("click",e=>{const b=e.target.closest("[data-qcat]");if(!b)return;$("#f-cat").value=b.dataset.qcat;syncQuickChips();renderPreview();updateProgress()});
+$("#month-quick").addEventListener("click",e=>{const b=e.target.closest("[data-qmonth]");if(!b)return;$("#f-month").value=b.dataset.qmonth;syncQuickChips();renderPreview();updateProgress()});
+$("#f-cat").addEventListener("change",()=>{syncQuickChips();updateProgress()});
+$("#f-month").addEventListener("change",()=>{syncQuickChips();updateProgress()});
+$("#f-final").addEventListener("blur",()=>{const n=num($("#f-final").value);if(n)$("#f-final").value=n.toLocaleString("en-IN");updateProgress()});
 
 /* ---------- state ---------- */
 let loadFailed=false;
@@ -815,9 +985,12 @@ function renderResult(r){
   const flags=Array.isArray(r.flags)?r.flags.slice():[];
   const order={high:0,medium:1,check:2};
   flags.sort((a,b)=>(order[a.severity]??3)-(order[b.severity]??3));
+  const askFlags=flags.filter(f=>f.severity==="high"||f.severity==="medium");
+  const askTotal=askFlags.reduce((a,f)=>a+(num(f.amount)||0),0);
   const qs=Array.isArray(r.questions)?r.questions.filter(Boolean).slice(0,8):[];
   out.innerHTML=`
    ${r.example?'<div><span class="example-flag">Example from a made-up bill</span></div>':''}
+   ${askTotal>0?`<div class="flag-sum"><span><b>${inr(askTotal)}</b> across ${askFlags.length} item${askFlags.length>1?"s":""} worth questioning first</span><span class="small muted">Ask before paying the balance</span></div>`:""}
    <div class="billhead">
      <div><span class="label">Hospital</span><span class="v" style="font-family:var(--body)">${esc(r.hospital||"Not shown")}</span></div>
      <div><span class="label">Stay</span><span class="v">${esc(r.admitDate||"?")} → ${esc(r.dischargeDate||"?")}</span></div>
@@ -836,12 +1009,13 @@ function renderResult(r){
       </div>`).join("")}
    </div>
    ${qs.length?`<div style="display:grid;gap:8px"><h3>Questions for the billing desk</h3><ol class="qs" id="qs">${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
-     <div class="row"><button class="btn quiet" id="copy-qs">Copy questions</button><span class="hint" id="copy-note" aria-live="polite"></span></div></div>`:""}
+     <div class="row"><button class="btn quiet sm" id="copy-qs">Copy questions</button><button class="btn quiet sm" id="print-res">Print / Save PDF</button><span class="hint" id="copy-note" aria-live="polite"></span></div></div>`:""}
    <p class="hint">These are questions to ask, not proof of wrongdoing. Hospitals often have a reasonable explanation, and sometimes they fix the bill once asked. Still stuck? <button type="button" class="linkbtn" data-tips="tip-complain">Where to complain</button></p>
    ${r.example?"":`<div class="quicksum"><b>Help the next family</b><span class="small">Your bill's details are ready. Answer three quick questions and share. No personal details are saved.</span><div><button class="btn" id="to-share">Finish and share</button></div></div>
    <div class="row"><span class="small muted">Know someone with a hospital bill to check?</span>${shareBtns("after_check",SHARE_SITE,SITE_URL)}</div>`}`;
   const cp=$("#copy-qs");
   if(cp)cp.onclick=async()=>{const t=qs.map((q,i)=>`${i+1}. ${q}`).join("\n");try{await navigator.clipboard.writeText(t);$("#copy-note").textContent="Copied"}catch(e){const s=window.getSelection(),rg=document.createRange();rg.selectNodeContents($("#qs"));s.removeAllRanges();s.addRange(rg);$("#copy-note").textContent="Selected. Copy it from here."}};
+  const pr=$("#print-res");if(pr)pr.onclick=()=>window.print();
   const ts=$("#to-share");
   if(ts)ts.onclick=()=>{shareFromCheck(r);show("share");window.scrollTo({top:0})};
 }
@@ -902,13 +1076,26 @@ function renderPicker(){
   if(!hospitals.length){box.innerHTML='<div class="none">No hospitals listed yet. Suggest one below.</div>';return}
   box.innerHTML=list.length?list.slice(0,80).map(h=>`<button type="button" role="option" data-hid="${esc(h._id)}"><span>${esc(h.name)}</span><span class="a">${esc(h.area||"")}${h.kind==="government"?" · Government":""}${!h.approved?" · Waiting for review":""}</span></button>`).join(""):`<div class="none">No match. Try one word, like "Yashoda", or suggest it below.</div>`;
 }
+function updateProgress(){
+  const s1=!!selHosp;
+  const s2=!!(billMode&&$("#f-cat").value&&num($("#f-final").value)>=100&&$("#f-month").value);
+  const s3=["est","wait","again"].every(n=>document.querySelector(`input[name="${n}"]:checked`));
+  $("#step-hosp").classList.toggle("done",s1);
+  $("#step-bill").classList.toggle("done",s2);
+  $("#step-taps").classList.toggle("done",s3);
+  const done=(s1?1:0)+(s2?1:0)+(s3?1:0);
+  const pct=Math.round(done/3*100);
+  const pt=$("#prog-text"),pp=$("#prog-pct"),pf=$("#prog-fill");
+  if(pt)pt.textContent=done===3?"Ready to share":`${done} of 3 steps complete`;
+  if(pp)pp.textContent=pct+"%";
+  if(pf)pf.style.width=pct+"%";
+}
 function selectHospital(h){
   selHosp=h?{_id:h._id,name:h.name,area:h.area||""}:null;
   $("#hosp-picked").hidden=!selHosp;$("#hosp-search").hidden=!!selHosp;
   $("#hosp-picked-name").textContent=hospLabel(selHosp);
-  $("#step-hosp").classList.toggle("done",!!selHosp);
   if(readInfo&&(readInfo.fromCheck||readInfo.readFor!==selHosp?._id))readInfo.matches=brandMatch(selHosp,readInfo.hospitalOnBill);
-  updateBadge();if(typeof renderPreview==="function")renderPreview();
+  updateBadge();updateProgress();if(typeof renderPreview==="function")renderPreview();
 }
 $("#hosp-q").addEventListener("input",renderPicker);
 $("#hosp-results").addEventListener("click",e=>{const b=e.target.closest("[data-hid]");if(b)selectHospital(hospById(b.dataset.hid))});
@@ -936,12 +1123,14 @@ function brandMatch(h,billName){
 }
 function openReadBox(mode){
   billMode=mode;$("#read-box").hidden=false;
-  $("#step-bill").classList.add("done");
-  updateBadge();
+  $("#sh-file-label").classList.toggle("active",mode==="bill");
+  $("#no-bill").classList.toggle("active",mode==="nobill");
+  if(mode==="nobill"&&!$("#f-month").value)$("#f-month").value=nowYM;
+  syncQuickChips();updateBadge();updateProgress();
 }
 function updateBadge(){
   const b=$("#read-badge"),n=$("#read-note");
-  if(billMode==="nobill"){b.textContent="Sharing without a bill";b.style.color="var(--muted)";n.textContent="That's fine. Your entry will be marked 'No bill' and listed after bill-backed ones.";return}
+  if(billMode==="nobill"){b.textContent="Quick entry (no bill)";b.style.color="var(--muted)";n.textContent="Just pick the treatment, total and month. Your review will be marked 'No bill' and listed after bill-backed ones.";return}
   if(billMode!=="bill"||!readInfo){b.textContent="";n.textContent="";return}
   if(!readInfo.matches){b.textContent="⚠ This bill seems to be from a different hospital";b.style.color="var(--high)";n.textContent=`The bill says "${readInfo.hospitalOnBill||"no hospital name"}". Pick the matching hospital above to get the Bill-backed badge.`;return}
   b.textContent="✓ Read from your bill";b.style.color="var(--accent)";
@@ -951,13 +1140,16 @@ function fillFrom(r){
   const total=num(r.finalTotal);
   if(total)$("#f-final").value=total.toLocaleString("en-IN");
   const d=r.admitDate||r.billDate;if(d&&/^\d{4}-\d{2}/.test(d))$("#f-month").value=d.slice(0,7);
-  if(num(r.days)!=null)$("#f-days").value=Math.round(num(r.days));
+  let hasOpt=false;
+  if(num(r.days)!=null){$("#f-days").value=Math.round(num(r.days));hasOpt=true}
   if(CATS.includes(r.category))$("#f-cat").value=r.category;
   if(PAYS.includes(r.payment))$("#f-pay").value=r.payment;
   else if(r.paidByInsurance)$("#f-pay").value="Cashless insurance";
   else if(r.paidByInsurance===0)$("#f-pay").value="Paid ourselves";
-  if(r.treatingDoctor)$("#f-doc").value=String(r.treatingDoctor).trim().slice(0,60);
-  if(r.department)$("#f-dept").value=String(r.department).trim().slice(0,40);
+  if(r.treatingDoctor){$("#f-doc").value=String(r.treatingDoctor).trim().slice(0,60);hasOpt=true}
+  if(r.department){$("#f-dept").value=String(r.department).trim().slice(0,40);hasOpt=true}
+  const opt=$("#opt-fields");if(opt&&hasOpt)opt.open=true;
+  syncQuickChips();
 }
 let shPicked=[],shCtl=null;
 const shRd=makeRedactor($("#sh-redact"));
@@ -967,7 +1159,7 @@ $("#sh-file").addEventListener("change",async e=>{
   const files=[...e.target.files];e.target.value="";
   shErr("");
   if(!selHosp){shErr("Pick the hospital first, so we can check the bill is from it.");return}
-  if(!sample||!imgLimits){shErr("Bill reading is switched off right now. You can still share without a bill.");return}
+  if(!sample||!imgLimits){shErr("Bill reading is switched off right now. Tap 'No bill handy' to share in 15 seconds.");return}
   shPicked.forEach(p=>URL.revokeObjectURL(p.url));
   shStatus("Opening files…");
   const {items,errors}=await toImages(files,maxImages());
@@ -992,7 +1184,7 @@ $("#sh-read").addEventListener("click",async()=>{
   }catch(ex){if(ex?.code!=="cancelled")shErr(errText(ex))}
   finally{shStatus(null);$("#sh-read").disabled=false;$("#sh-file-label").removeAttribute("aria-disabled")}
 });
-$("#no-bill").onclick=()=>{readInfo=null;shPicked.forEach(p=>URL.revokeObjectURL(p.url));shPicked=[];shRd.clear();$("#sh-read-row").hidden=true;shErr("");openReadBox("nobill");renderPreview()};
+$("#no-bill").onclick=()=>{readInfo=null;shPicked.forEach(p=>URL.revokeObjectURL(p.url));shPicked=[];shRd.clear();$("#sh-read-row").hidden=true;shErr("");openReadBox("nobill");renderPreview();$("#f-final").focus()};
 function shareFromCheck(r){
   resetShare();
   readInfo={total:num(r.finalTotal),billNumber:String(r.billNumber||"").trim(),admitDate:r.admitDate||r.billDate||"",hospitalOnBill:r.hospital||"",doctor:String(r.treatingDoctor||"").trim(),matches:false,fromCheck:true,receipt:r.receipt||null};
@@ -1014,11 +1206,12 @@ function resetShare(){
   $("#share-form").classList.remove("quick");$("#quick-sum").hidden=true;
   $("#share-done").hidden=true;$("#share-intro").hidden=false;$("#share-form").hidden=!!shareLocked;
   $("#share-form").reset();selectHospital(null);billMode=null;readInfo=null;
+  $("#sh-file-label").classList.remove("active");$("#no-bill").classList.remove("active");
+  const opt=$("#opt-fields");if(opt)opt.open=false;
   shPicked.forEach(p=>URL.revokeObjectURL(p.url));shPicked=[];shRd.clear();$("#sh-read-row").hidden=true;
-  $("#read-box").hidden=true;$("#step-bill").classList.remove("done");$("#step-taps").classList.remove("done");
-  shErr("");$("#form-err").hidden=true;renderPicker();renderPreview();
+  $("#read-box").hidden=true;
+  shErr("");$("#form-err").hidden=true;syncQuickChips();updateProgress();renderPicker();renderPreview();
 }
-$("#share-form").addEventListener("change",e=>{if(["est","wait","again"].includes(e.target.name)){const ok=["est","wait","again"].every(n=>document.querySelector(`input[name="${n}"]:checked`));$("#step-taps").classList.toggle("done",ok)}});
 
 function renderPreview(){
   const box=$("#save-preview");if(!box)return;
@@ -1037,8 +1230,8 @@ function renderPreview(){
   box.innerHTML=`<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     <p class="hint">Not saved: the bill or discharge summary, patient name, UHID or IP number, phone, address, policy details, or the bill number itself (only a scrambled code to stop duplicates).</p>`;
 }
-$("#share-form").addEventListener("input",renderPreview);
-$("#share-form").addEventListener("change",renderPreview);
+$("#share-form").addEventListener("input",()=>{renderPreview();updateProgress()});
+$("#share-form").addEventListener("change",()=>{renderPreview();updateProgress()});
 async function fingerprint(s){
   try{const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(buf)].slice(0,20).map(b=>b.toString(16).padStart(2,"0")).join("")}
   catch(e){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0")}
@@ -1093,7 +1286,7 @@ function lockForm(msg){
 
 /* ---------- data view: hospital cards and pages ---------- */
 const docKey=s=>norm(String(s||"").replace(/^\s*dr\.?\s*/i,""));
-function liveEntries(){return entries.filter(e=>!e.hidden&&(isOwner||hospById(e.hospitalId)?.approved))}
+function liveEntries(includeHidden=false){return entries.filter(e=>(includeHidden&&isOwner||!e.hidden)&&(isOwner||hospById(e.hospitalId)?.approved))}
 function statsFor(list){
   const ge=list.filter(e=>e.estimate&&e.estimate!=="none");
   return {n:list.length,b:list.filter(e=>e.billBacked).length,
@@ -1107,7 +1300,7 @@ function renderPending(){
   const pend=hospitals.filter(h=>!h.approved);
   if(!isOwner||!pend.length){box.hidden=true;return}
   box.hidden=false;
-  box.innerHTML=`<h3>Hospitals waiting for your review</h3><div class="pending">${pend.map(h=>`<div class="item"><span>${esc(hospLabel(h))}</span><span class="row"><button class="btn quiet" data-approve="${esc(h._id)}">Approve</button><button class="btn quiet" data-reject="${esc(h._id)}">Remove</button></span></div>`).join("")}</div>`;
+  box.innerHTML=`<h3>Hospitals waiting for your review</h3><div class="pending">${pend.map(h=>`<div class="item"><span>${esc(hospLabel(h))}</span><span class="row"><button class="btn quiet sm" data-approve="${esc(h._id)}">Approve</button><button class="btn quiet sm" data-reject="${esc(h._id)}">Remove</button></span></div>`).join("")}</div>`;
 }
 function renderData(){
   if(currentHosp&&!hospitals.length)return; // server-rendered hospital page stays until data arrives
@@ -1122,27 +1315,76 @@ function renderCards(){
   if(!hospitals.length){box.innerHTML=`<div class="card empty"><h3>Loading hospitals</h3></div>`;return}
   const live=liveEntries();
   const withEst=live.filter(e=>e.estimate&&e.estimate!=="none");
-  const reviewed=new Set(live.map(e=>e.hospitalId)).size;
+  const reviewedIds=new Set(live.map(e=>e.hospitalId));
+  const reviewed=reviewedIds.size;
   $("#h-summary").innerHTML=live.length
-    ?`<span><b>${live.length}</b> review${live.length>1?"s":""} of <b>${reviewed}</b> hospital${reviewed>1?"s":""}</span>${withEst.length?`<span><b>${pctOf(withEst.filter(e=>e.estimate!=="same").length,withEst.length)}%</b> of bills above the estimate</span>`:""}`
-    :`<span>No reviews yet. Yours could be the first.</span>`;
-  const byH=new Map();live.forEach(e=>{if(!byH.has(e.hospitalId))byH.set(e.hospitalId,[]);byH.get(e.hospitalId).push(e)});
+    ?`<span><b>${live.length}</b> review${live.length>1?"s":""} across <b>${reviewed}</b> hospital${reviewed>1?"s":""}</span>${withEst.length?`<span><b>${pctOf(withEst.filter(e=>e.estimate!=="same").length,withEst.length)}%</b> above estimate</span>`:""}`
+    :`<span><b>${hospitals.filter(h=>h.approved).length}</b> hospitals listed · Add the first review</span>`;
+  const ctRev=$("#ct-reviewed");if(ctRev)ctRev.textContent=reviewed?`(${reviewed})`:"";
+  document.querySelectorAll("[data-hfilter]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hfilter===homeFilter?"true":"false"));
+
+  // Build citywide treatment comparison bar from treatments that have reviews
+  const catCounts=new Map();
+  live.forEach(e=>{if(!e.category)return;if(!catCounts.has(e.category))catCounts.set(e.category,[]);catCounts.get(e.category).push(e)});
+  if(homeCat&&!catCounts.has(homeCat))homeCat="";
+  const tWrap=$("#treat-wrap"),tBar=$("#treat-bar"),tSum=$("#treat-summary");
+  if(catCounts.size){
+    tWrap.hidden=false;
+    const sortedCats=[...catCounts.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+    tBar.innerHTML=`<button type="button" class="fchip" data-hcat="" aria-pressed="${!homeCat?"true":"false"}">All treatments</button>`+
+      sortedCats.map(([c,arr])=>`<button type="button" class="fchip" data-hcat="${esc(c)}" aria-pressed="${homeCat===c?"true":"false"}">${esc(c.split(" (")[0])} <span class="ct">${arr.length}</span></button>`).join("");
+  }else{tWrap.hidden=true;homeCat=""}
+
+  if(homeCat){
+    const cList=catCounts.get(homeCat)||[];
+    const bills=cList.map(e=>e.finalBill).filter(x=>x!=null).sort((a,b)=>a-b);
+    const hCount=new Set(cList.map(e=>e.hospitalId)).size;
+    tSum.hidden=false;
+    tSum.innerHTML=`<div class="ts-main"><span class="small"><b>${esc(homeCat)}</b> across Hyderabad (${hCount} hospital${hCount>1?"s":""})</span>
+      <span class="small">Typical bill <span class="ts-val">${lakh(median(bills))}</span>${bills.length>1?` · Range <span class="mono">${lakh(bills[0])} – ${lakh(bills[bills.length-1])}</span>`:""}</span></div>
+      <button type="button" class="btn quiet sm" data-hcat="">Clear</button>`;
+  }else tSum.hidden=true;
+
+  const activeEntries=homeCat?live.filter(e=>e.category===homeCat):live;
+  const byH=new Map();activeEntries.forEach(e=>{if(!byH.has(e.hospitalId))byH.set(e.hospitalId,[]);byH.get(e.hospitalId).push(e)});
+  const docsByH=new Map();live.forEach(e=>{if(!e.doctor)return;if(!docsByH.has(e.hospitalId))docsByH.set(e.hospitalId,[]);docsByH.get(e.hospitalId).push(e.doctor+" "+(e.dept||""))});
+
   const words=norm($("#h-q").value).split(" ").filter(Boolean);
-  let list=hospitals.filter(h=>h.approved||isOwner).filter(h=>{const t=norm(hospLabel(h)+(h.kind==="government"?" government govt":""));return words.every(w=>t.includes(w))})
+  let list=hospitals.filter(h=>h.approved||isOwner)
+    .filter(h=>{
+      if(homeFilter==="reviewed"&&!reviewedIds.has(h._id))return false;
+      if(homeFilter==="private"&&h.kind==="government")return false;
+      if(homeFilter==="government"&&h.kind!=="government")return false;
+      if(homeCat&&!(byH.get(h._id)||[]).length)return false;
+      if(!words.length)return true;
+      const t=norm(hospLabel(h)+(h.kind==="government"?" government govt":"")+" "+(docsByH.get(h._id)||[]).join(" "));
+      return words.every(w=>t.includes(w));
+    })
     .map(h=>({h,s:statsFor(byH.get(h._id)||[])}));
+
   const sort=$("#h-sort").value;
   list.sort((a,b)=>sort==="az"?hospLabel(a.h).localeCompare(hospLabel(b.h))
+    :sort==="cost"?((a.s.med??Infinity)-(b.s.med??Infinity))||(b.s.n-a.s.n)||hospLabel(a.h).localeCompare(hospLabel(b.h))
     :sort==="again"?((b.s.again??-1)-(a.s.again??-1))||(b.s.n-a.s.n)||hospLabel(a.h).localeCompare(hospLabel(b.h))
     :(b.s.n-a.s.n)||(b.s.b-a.s.b)||hospLabel(a.h).localeCompare(hospLabel(b.h)));
-  if(!list.length){box.innerHTML=`<div class="card empty"><h3>No hospital matches that</h3><p class="muted small">Try one word, like "KIMS" or "Gachibowli". Not listed? You can suggest it when you review.</p></div>`;return}
+
+  if(!list.length){
+    box.innerHTML=`<div class="card empty"><h3>No hospital matches those filters</h3><p class="muted small">Try clearing a filter or searching one word like "KIMS" or "Gachibowli".</p><div class="row"><button type="button" class="btn quiet sm" id="clear-filters">Reset filters</button><button type="button" class="btn sm" data-go="share">Suggest &amp; review a hospital</button></div></div>`;
+    const cf=$("#clear-filters");if(cf)cf.onclick=()=>{$("#h-q").value="";homeFilter="all";homeCat="";renderCards()};
+    return;
+  }
   box.innerHTML=`<div class="hlist">${list.map(({h,s})=>`<a class="hrow" href="/hospitals/${esc(h._id)}" data-open="${esc(h._id)}">
      <span class="l"><span class="nm">${esc(h.name)}</span><span class="ar">${esc(h.area||"")}${h.kind==="government"?'<span class="gov">Govt</span>':""}${h.approved?"":' · <span class="okt">Waiting for approval</span>'}</span></span>
-     <span class="r">${s.n?`<span><b>${s.n}</b> review${s.n>1?"s":""}</span><span>${s.again}% would return</span>`:`<span>No reviews</span>`}</span>
+     <span class="r">${s.n?(homeCat?`<span class="bill-pill">${lakh(s.med)}</span><span>${s.n} bill${s.n>1?"s":""} · ${s.again}% return</span>`:`<span><b>${s.n}</b> review${s.n>1?"s":""}</span><span>${s.again}% would return${s.med?` · ${lakh(s.med)}`:""}</span>`):`<span class="first-cta">Be the first →</span>`}</span>
    </a>`).join("")}</div>`;
 }
 function renderDetail(){
   const h=hospById(currentHosp);const box=$("#h-detail-view");
-  const all=liveEntries().filter(e=>e.hospitalId===h._id);
+  updateTitle("data");
+  const allVisible=liveEntries(true).filter(e=>e.hospitalId===h._id);
+  const all=allVisible.filter(e=>!e.hidden);
+  const cityByCat=new Map();
+  liveEntries().forEach(e=>{if(!e.category||e.hospitalId===h._id)return;if(!cityByCat.has(e.category))cityByCat.set(e.category,[]);cityByCat.get(e.category).push(e.finalBill)});
   const byCat=new Map();all.forEach(e=>{if(!e.category)return;if(!byCat.has(e.category))byCat.set(e.category,[]);byCat.get(e.category).push(e)});
   if(detailCat&&!byCat.has(detailCat))detailCat="";
   let list=detailCat?all.filter(e=>e.category===detailCat):all;
@@ -1152,49 +1394,51 @@ function renderDetail(){
   if(detailDoc)list=list.filter(e=>docKey(e.doctor)===detailDoc);
   const s=statsFor(list);
   const p=v=>v==null?"—":v+"%";
-  const sorted=list.slice().sort((a,b)=>(b.billBacked?1:0)-(a.billBacked?1:0)||String(b.createdAt).localeCompare(String(a.createdAt)));
+  const hiddenOnes=isOwner?allVisible.filter(e=>e.hidden):[];
+  const sorted=list.slice().sort((a,b)=>(b.billBacked?1:0)-(a.billBacked?1:0)||String(b.createdAt).localeCompare(String(a.createdAt))).concat(hiddenOnes);
   const cats=[...byCat.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
   const range=g=>{const v=g.map(e=>e.finalBill).filter(x=>x!=null).sort((x,y)=>x-y);return v.length>1?`${lakh(v[0])} to ${lakh(v[v.length-1])}`:""};
+  const bar=(v,cls="")=>v==null?"":`<span class="stat-bar ${cls}" aria-hidden="true"><i style="width:${Math.max(4,v)}%"></i></span>`;
   box.innerHTML=`
    <a class="linkbtn" href="/" id="h-back">← All hospitals</a>
    <div class="card hhead">
      <span class="label">${h.kind==="government"?"Government hospital":"Private hospital"} · ${esc(h.area||"")}</span>
      <h2>${esc(h.name)}</h2>
-     <p class="muted small">${all.length?`${all.length} review${all.length>1?"s":""}, ${all.filter(e=>e.billBacked).length} with a bill`:"No reviews yet"}</p>
+     <p class="muted small">${all.length?`${all.length} review${all.length>1?"s":""}, ${all.filter(e=>e.billBacked).length} backed by a real bill`:"No reviews yet — yours could be the first"}</p>
      <div class="row"><button type="button" class="btn" data-review="${esc(h._id)}">${all.length?"Add your review":"Write the first review"}</button><button type="button" class="btn quiet" data-tips="tip-before">Tips before admission</button></div>
      <div class="row"><span class="small muted">Know someone going here?</span>${shareBtns("hospital",shareHosp(h),SITE_URL+"/hospitals/"+h._id)}</div>
    </div>
-   ${all.length?`
-   <div style="display:grid;gap:8px">
+   ${all.length||hiddenOnes.length?`
+   ${cats.length?`<div style="display:grid;gap:8px">
      <h3>What people paid here</h3>
      <div class="costs">
        <div class="ch"><span>Treatment</span><span>Typical final bill</span></div>
-       ${cats.map(([c,g])=>`<button type="button" class="crow ${c===detailCat?"on":""}" data-cat="${esc(c)}"><span>${esc(c)}<span class="sm">${g.length} bill${g.length>1?"s":""}${range(g)?" · "+range(g):""}</span></span><span class="m">${lakh(median(g.map(e=>e.finalBill)))}</span></button>`).join("")}
+       ${cats.map(([c,g])=>{const cMed=median(cityByCat.get(c)||[]);return `<button type="button" class="crow ${c===detailCat?"on":""}" data-cat="${esc(c)}"><span>${esc(c)}<span class="sm">${g.length} bill${g.length>1?"s":""}${range(g)?" · "+range(g):""}</span>${cMed?`<span class="bench">Citywide typical: ${lakh(cMed)}</span>`:""}</span><span class="m">${lakh(median(g.map(e=>e.finalBill)))}</span></button>`}).join("")}
      </div>
-     ${detailCat?`<button type="button" class="linkbtn" data-cat="">Show all treatments</button>`:`<p class="hint">Tap a treatment to see only those reviews.</p>`}
-   </div>
-   <div class="stats3">
-     <div><b>${p(s.again)}</b><span>would come back</span></div>
-     <div><b>${p(s.over)}</b><span>paid more than the estimate</span></div>
-     <div><b>${p(s.slow)}</b><span>waited 5h+ to be discharged</span></div>
-   </div>
+     ${detailCat?`<button type="button" class="linkbtn" data-cat="">Show all treatments</button>`:`<p class="hint">Tap a treatment to filter reviews below.</p>`}
+   </div>`:""}
+   ${all.length?`<div class="stats3">
+     <div class="st"><b>${p(s.again)}</b><span>would come back</span>${bar(s.again,s.again!=null&&s.again<50?"bad":"")}</div>
+     <div class="st"><b>${p(s.over)}</b><span>paid more than estimate</span>${bar(s.over,s.over!=null&&s.over>50?"bad":s.over>25?"mid":"")}</div>
+     <div class="st"><b>${p(s.slow)}</b><span>waited 5h+ at discharge</span>${bar(s.slow,s.slow!=null&&s.slow>40?"bad":s.slow>20?"mid":"")}</div>
+   </div>`:""}
    ${docs.size?`<div style="display:grid;gap:6px"><span class="label">Treating doctors in these reviews</span><div class="chips">${[...docs.values()].sort((a,b)=>b.n-a.n).map(d=>{const nm=Object.entries(d.names).sort((x,y)=>y[1]-x[1])[0][0];return `<button type="button" class="chip dchip ${d.k===detailDoc?"on":""}" data-doc="${esc(d.k)}">${esc(nm)}${d.dept?` · ${esc(d.dept)}`:""} (${d.n})</button>`}).join("")}${detailDoc?`<button type="button" class="linkbtn" data-doc="">Show all</button>`:""}</div></div>`:""}
    <h3>${detailCat||detailDoc?"Matching reviews":"Reviews"}</h3>
    <div class="entries">${sorted.map(e=>entryCard(e)).join("")||`<div class="card empty"><p class="muted small">No reviews match these filters.</p></div>`}</div>`
-   :`<div class="card empty"><p class="muted">If you or your family stayed here, your review could save the next family money and worry. It takes about 30 seconds with your bill.</p></div>`}`;
-  $("#h-back").onclick=e=>{e.preventDefault();currentHosp=null;setUrl("");renderData();window.scrollTo({top:0})};
+   :`<div class="card empty"><h3>Help the next family at ${esc(h.name)}</h3><p class="muted small">If you or your family stayed here, sharing what you paid takes 30 seconds — with or without a bill.</p><button type="button" class="btn" data-review="${esc(h._id)}">Share your stay</button></div>`}`;
+  $("#h-back").onclick=e=>{e.preventDefault();currentHosp=null;setUrl("");updateTitle("data");renderData();window.scrollTo({top:0})};
 }
 function openHospital(id){
   track("hospital_view",{hospital_id:id});
-  currentHosp=id;detailCat="";detailDoc="";
+  currentHosp=id;detailCat=homeCat||"";detailDoc="";
   setUrl("#h-"+id);
   renderData();window.scrollTo({top:0});
 }
 function monthLabel(m){if(!/^\d{4}-\d{2}$/.test(m||""))return"";const [y,mo]=m.split("-");return new Date(Number(y),Number(mo)-1,1).toLocaleString("en-IN",{month:"short",year:"numeric"})}
 function entryCard(e){
   const mine=myId&&e.by===myId;
-  return `<article class="entry">
-   <div class="head"><div class="chips">${e.billBacked?'<span class="chip ok">✓ Bill-backed</span>':'<span class="chip">No bill</span>'}<span class="chip">${esc(e.category)}</span></div><span class="small muted">${esc(monthLabel(e.month))}</span></div>
+  return `<article class="entry${e.hidden?" is-hidden":""}">
+   <div class="head"><div class="chips">${e.billBacked?'<span class="chip ok">✓ Bill-backed</span>':'<span class="chip">No bill</span>'}<span class="chip">${esc(e.category)}</span>${e.hidden?'<span class="chip warn">Hidden</span>':""}</div><span class="small muted">${esc(monthLabel(e.month))}</span></div>
    ${e.doctor?`<p class="small"><span class="muted">Treating doctor:</span> <b>${esc(e.doctor)}</b>${e.dept?`, ${esc(e.dept)}`:""}${e.doctorFromBill?' <span class="okt small">· from bill</span>':""}</p>`:""}
    <div class="facts">
      <span>Final bill <b>${inr(e.finalBill)}</b></span>
@@ -1207,19 +1451,21 @@ function entryCard(e){
      <span class="v ${e.goAgain?"good":"bad"}">${e.goAgain?"Would go again":"Would not go again"}</span>
    </div>
    ${e.tip?`<p>“${esc(e.tip)}”</p>`:""}
-   ${(mine||isOwner)?`<div class="row">${mine?`<button class="btn quiet" data-del="${esc(e._id)}">Remove my review</button>`:""}${isOwner&&!mine?`<button class="btn quiet" data-hide="${esc(e._id)}">Hide (moderation)</button>`:""}</div>`:""}
+   ${(mine||isOwner)?`<div class="row">${mine?`<button class="btn quiet sm" data-del="${esc(e._id)}">Remove my review</button>`:""}${isOwner&&!mine&&!e.hidden?`<button class="btn quiet sm" data-hide="${esc(e._id)}">Hide (moderation)</button>`:""}${isOwner&&e.hidden?`<button class="btn quiet sm" data-unhide="${esc(e._id)}">Restore review</button>`:""}</div>`:""}
   </article>`;
 }
 $("#h-q").addEventListener("input",renderCards);
 $("#h-sort").addEventListener("change",renderCards);
 document.addEventListener("click",e=>{
+  const hf=e.target.closest("[data-hfilter]");if(hf){homeFilter=hf.dataset.hfilter;renderCards();return}
+  const hc=e.target.closest("[data-hcat]");if(hc){homeCat=homeCat===hc.dataset.hcat?"":hc.dataset.hcat;renderCards();return}
   const o=e.target.closest("[data-open]");if(o){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();openHospital(o.dataset.open);return}
   const r=e.target.closest("[data-review]");if(r){const h=hospById(r.dataset.review);resetShare();if(h)selectHospital(h);show("share");window.scrollTo({top:0});return}
   const d=e.target.closest("[data-doc]");if(d){detailDoc=d.dataset.doc;renderDetail();return}
   const c=e.target.closest("[data-cat]");if(c){detailCat=detailCat===c.dataset.cat?"":c.dataset.cat;detailDoc="";renderDetail()}
 });
 document.addEventListener("click",async e=>{
-  const btn=e.target.closest("[data-del],[data-hide],[data-approve],[data-reject]");
+  const btn=e.target.closest("[data-del],[data-hide],[data-unhide],[data-approve],[data-reject]");
   if(!db||!btn)return;
   const destructive=btn.dataset.del||btn.dataset.hide||btn.dataset.reject;
   if(destructive&&btn.dataset.armed!=="1"){btn.dataset.armed="1";btn.textContent="Tap again to confirm";return}
@@ -1228,8 +1474,8 @@ document.addEventListener("click",async e=>{
     if(btn.dataset.del){const id=btn.dataset.del,tok=mineMap()[id];
       await api("/api/reviews/"+encodeURIComponent(id),{method:"DELETE",headers:tok?{"x-removal-token":tok}:{}});
       const m=mineMap();delete m[id];store.set("ow_mine",JSON.stringify(m))}
-    else{const action=btn.dataset.hide?"hide":btn.dataset.approve?"approve":"reject";
-      await api("/api/admin",{method:"POST",body:{action,id:btn.dataset.hide||btn.dataset.approve||btn.dataset.reject}})}
+    else{const action=btn.dataset.hide?"hide":btn.dataset.unhide?"unhide":btn.dataset.approve?"approve":"reject";
+      await api("/api/admin",{method:"POST",body:{action,id:btn.dataset.hide||btn.dataset.unhide||btn.dataset.approve||btn.dataset.reject}})}
     await refresh();
   }catch(ex){btn.textContent="Couldn't do that";btn.disabled=false}
 });
@@ -1237,8 +1483,7 @@ document.addEventListener("click",async e=>{
 /* ---------- boot ---------- */
 const wantAdmin=location.hash==="#admin";
 booted=true;
-const pathHosp=(location.pathname.match(/^\/hospitals\/([a-z0-9-]+)\/?$/)||[])[1];
-show(pathHosp?"h-"+pathHosp:(location.hash||"").slice(1));
+routeFromLocation();
 renderPreview();
 requestAnimationFrame(()=>window.scrollTo(0,0));
 async function loadData(fresh){
