@@ -1,0 +1,6 @@
+{
+  "install": "npm ci --no-audit --no-fund",
+  "terminals": [
+    { "name": "Local server", "command": "ADMIN_KEY=${ADMIN_KEY:-test} node scripts/local-server.mjs" }
+  ]
+}
